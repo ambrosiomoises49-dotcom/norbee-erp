@@ -1,8 +1,10 @@
+
+
 import AiWorkspace from "@/components/ai/AiWorkspace";
 
 import { requireAdmin } from "@/lib/auth";
 import { buildAiDashboardData } from "@/lib/ai/erp-ai";
-
+export const dynamic = "force-dynamic";
 async function getAiDashboard() {
   try {
     const session = await requireAdmin();

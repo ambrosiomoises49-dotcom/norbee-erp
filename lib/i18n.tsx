@@ -36,6 +36,60 @@ type Dictionary = Record<
 
 const dictionary: Dictionary = {
 
+mostRecent: {
+  pt: "Recentes",
+  fr: "Plus récents",
+  en: "Most recent",
+},
+
+oldest: {
+  pt: "Mais antigos",
+  fr: "Plus anciens",
+  en: "Oldest",
+},
+
+  organizeBy: {
+  pt: "Organizar por",
+  fr: "Trier par",
+  en: "Sort by",
+},
+
+sortByName: {
+  pt: "Nome",
+  fr: "Nom",
+  en: "Name",
+},
+
+sortByLowStock: {
+  pt: "Stock baixo",
+  fr: "Stock faible",
+  en: "Low stock",
+},
+
+sortByStockOk: {
+  pt: "Stock OK",
+  fr: "Stock OK",
+  en: "Stock OK",
+},
+
+sortByCategory: {
+  pt: "Categoria",
+  fr: "Catégorie",
+  en: "Category",
+},
+
+confirmRegisterEntry: {
+  pt: "Tem a certeza de que deseja registar esta entrada de mercadoria?",
+  fr: "Êtes-vous sûr de vouloir enregistrer cette entrée de marchandise ?",
+  en: "Are you sure you want to register this goods entry?",
+},
+
+confirmTransferStock: {
+  pt: "Tem a certeza de que deseja transferir este stock?",
+  fr: "Êtes-vous sûr de vouloir transférer ce stock ?",
+  en: "Are you sure you want to transfer this stock?",
+},
+
   transfer: {
   pt: "Transferir",
   fr: "Transférer",

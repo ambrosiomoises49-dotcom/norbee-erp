@@ -530,11 +530,49 @@ export async function POST(
             subtotal -
             discount;
 
+          const hasPaidAmount =
+            paidAmount !==
+              undefined &&
+            paidAmount !==
+              null &&
+            String(
+              paidAmount
+            ).trim() !== "";
+
+          const normalizedPaidAmount =
+            typeof paidAmount ===
+            "string"
+              ? paidAmount
+                  .trim()
+                  .replace(
+                    ",",
+                    "."
+                  )
+              : paidAmount;
+
           const paid =
-            Number(
-              paidAmount ||
-                totalAmount
+            paymentMethod ===
+            "CASH"
+              ? hasPaidAmount
+                ? Number(
+                    normalizedPaidAmount
+                  )
+                : Number.NaN
+              : hasPaidAmount
+              ? Number(
+                  normalizedPaidAmount
+                )
+              : totalAmount;
+
+          if (
+            !Number.isFinite(
+              paid
+            )
+          ) {
+            throw new Error(
+              "PAID_AMOUNT_INVALID"
             );
+          }
 
           if (
             !Number.isFinite(

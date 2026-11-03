@@ -160,13 +160,23 @@ export default function LucrosClient() {
   );
 
   const chartData = useMemo(() => {
-    return rows.map((row) => ({
-      month: t(row.monthName).slice(0, 3),
-      vendas: row.totalSales,
-      lucro: row.netProfit,
-      margem: Number(row.margin.toFixed(1)),
-    }));
-  }, [rows]);
+  return rows.map((row) => ({
+    month: t(row.monthName).slice(0, 3),
+
+    vendas: row.totalSales,
+
+    lucro: row.netProfit,
+
+    custos:
+      row.transport +
+      row.salaries +
+      row.otherCosts,
+
+    margem: Number(
+      row.margin.toFixed(1)
+    ),
+  }));
+}, [rows, t]);
 
  function formatMoney(value: number) {
   const amount = Number(value || 0);
@@ -332,6 +342,8 @@ export default function LucrosClient() {
                     <Legend />
                     <Bar dataKey="vendas" name={t("turnover")} fill="#123A5C" />
                     <Bar dataKey="lucro" name={t("netProfit")} fill="#16A34A" />
+                    <Bar dataKey="custos" name={t("costsAndSalaries")} fill="#DC2626"
+/>
                   </BarChart>
                 </ResponsiveContainer>
               </div>

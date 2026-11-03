@@ -161,6 +161,9 @@ export default function StockClient() {
 
   const [search, setSearch] = useState("");
   const [barcodeSearch, setBarcodeSearch] = useState("");
+  const [productSort, setProductSort] = useState<
+  "NAME" | "LOW_STOCK" | "STOCK_OK" | "CATEGORY"
+>("NAME");
   const [error, setError] = useState("");
 
   const [productPage, setProductPage] = useState(1);
@@ -313,23 +316,74 @@ export default function StockClient() {
   return () => clearTimeout(timeout);
 }, []);
   const filteredProducts = useMemo(() => {
-    const q = search.toLowerCase().trim();
-    const b = barcodeSearch.toLowerCase().trim();
+  const q = search.toLowerCase().trim();
+  const b = barcodeSearch.toLowerCase().trim();
 
-    return products.filter((product) => {
-      const matchText =
-        product.name.toLowerCase().includes(q) ||
-        product.internalCode.toLowerCase().includes(q) ||
-        (product.barcode || "").toLowerCase().includes(q);
+  const filtered = products.filter((product) => {
+    const matchText =
+      product.name.toLowerCase().includes(q) ||
+      product.internalCode.toLowerCase().includes(q) ||
+      (product.barcode || "").toLowerCase().includes(q);
 
-      const matchBarcode = b
-        ? product.internalCode.toLowerCase() === b ||
-          (product.barcode || "").toLowerCase() === b
-        : true;
+    const matchBarcode = b
+      ? product.internalCode.toLowerCase() === b ||
+        (product.barcode || "").toLowerCase() === b
+      : true;
 
-      return matchText && matchBarcode;
-    });
-  }, [products, search, barcodeSearch]);
+    return matchText && matchBarcode;
+  });
+
+  return [...filtered].sort((a, b) => {
+    if (productSort === "NAME") {
+      return a.name.localeCompare(b.name, locale());
+    }
+
+    if (productSort === "LOW_STOCK") {
+      const aQty = a.centralStock?.quantity || 0;
+      const bQty = b.centralStock?.quantity || 0;
+
+      const aLow = aQty <= a.minStock;
+      const bLow = bQty <= b.minStock;
+
+      if (aLow !== bLow) {
+        return aLow ? -1 : 1;
+      }
+
+      return aQty - bQty;
+    }
+
+    if (productSort === "STOCK_OK") {
+      const aQty = a.centralStock?.quantity || 0;
+      const bQty = b.centralStock?.quantity || 0;
+
+      const aOk = aQty > a.minStock;
+      const bOk = bQty > b.minStock;
+
+      if (aOk !== bOk) {
+        return aOk ? -1 : 1;
+      }
+
+      return bQty - aQty;
+    }
+
+    const aCategory =
+      a.category?.name || "";
+
+    const bCategory =
+      b.category?.name || "";
+
+    return aCategory.localeCompare(
+      bCategory,
+      locale()
+    );
+  });
+}, [
+  products,
+  search,
+  barcodeSearch,
+  productSort,
+  lang,
+]);
 
   const purchaseMatches = useMemo(() => {
     const q = purchaseSearch.toLowerCase().trim();
@@ -825,7 +879,14 @@ export default function StockClient() {
     e: FormEvent<HTMLFormElement>
   ) {
     e.preventDefault();
+    const confirmed =
+      window.confirm(
+        t("confirmRegisterEntry")
+      );
 
+    if (!confirmed) {
+      return;
+    }
     setSaving(true);
     setError("");
 
@@ -945,7 +1006,14 @@ export default function StockClient() {
     e: FormEvent<HTMLFormElement>
   ) {
     e.preventDefault();
+    const confirmed =
+      window.confirm(
+        t("confirmTransferStock")
+      );
 
+    if (!confirmed) {
+      return;
+    }
     setSaving(true);
     setError("");
 
@@ -1130,46 +1198,92 @@ export default function StockClient() {
               } bg-white rounded-[22px] shadow-sm overflow-hidden border border-slate-100`}
             >
               <div className="p-4 flex flex-col md:flex-row gap-3 border-b bg-slate-50/70">
-                <div className="relative flex-1">
-                  <Search
-                    size={17}
-                    className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-                  />
+                  <div className="relative md:w-[30%]">
+                    <Search
+                      size={17}
+                      className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                    />
 
-                  <input
-                    value={search}
+                    <input
+                      value={search}
+                      onChange={(e) => {
+                        setSearch(e.target.value);
+                        setProductPage(1);
+                      }}
+                      placeholder={t("searchProductCodeBarcode")}
+                      className="w-full border rounded-[14px] pl-10 pr-4 py-3 text-sm bg-white"
+                    />
+                  </div>
+
+                  <div className="relative md:w-[30%]">
+                    <Barcode
+                      size={17}
+                      className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                    />
+
+                    <input
+                      value={barcodeSearch}
+                      onChange={(e) => {
+                        setBarcodeSearch(e.target.value);
+                        setProductPage(1);
+                      }}
+                      onKeyDown={handleBarcodeEnter}
+                      placeholder={t("scanBarcodeEnter")}
+                      className="w-full border rounded-[14px] pl-10 pr-4 py-3 text-sm bg-white"
+                    />
+                  </div>
+
+                  <select
+                    value={productSort}
                     onChange={(e) => {
-                      setSearch(e.target.value);
+                      setProductSort(
+                        e.target.value as
+                          | "NAME"
+                          | "LOW_STOCK"
+                          | "STOCK_OK"
+                          | "CATEGORY"
+                      );
+
                       setProductPage(1);
                     }}
-                    placeholder={t("searchProductCodeBarcode")}
-                    className="w-full border rounded-[14px] pl-10 pr-4 py-3 text-sm bg-white"
-                  />
+                    className="md:w-[18%] border rounded-[14px] px-4 py-3 text-sm bg-white text-slate-700"
+                  >
+                    <option value="NAME">
+                      {t("organizeBy")}: {t("sortByName")}
+                    </option>
+
+                    <option value="LOW_STOCK">
+                      {t("organizeBy")}: {t("sortByLowStock")}
+                    </option>
+
+                    <option value="STOCK_OK">
+                      {t("organizeBy")}: {t("sortByStockOk")}
+                    </option>
+
+                    <option value="CATEGORY">
+                      {t("organizeBy")}: {t("sortByCategory")}
+                    </option>
+                  </select>
+
+                  <button
+                    onClick={() =>
+                      setProductFormOpen(
+                        (v) => !v
+                      )
+                    }
+                    className="ml-auto rounded-[14px] bg-[#123A5C] px-4 py-3 text-sm font-semibold text-white inline-flex items-center justify-center gap-2"
+                  >
+                    {productFormOpen ? (
+                      <X size={17} />
+                    ) : (
+                      <Plus size={17} />
+                    )}
+
+                    {productFormOpen
+                      ? t("close")
+                      : t("addProduct")}
+                  </button>
                 </div>
-
-                <div className="relative flex-1">
-                  <Barcode
-                    size={17}
-                    className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-                  />
-
-                  <input
-                    value={barcodeSearch}
-                    onChange={(e) => setBarcodeSearch(e.target.value)}
-                    onKeyDown={handleBarcodeEnter}
-                    placeholder={t("scanBarcodeEnter")}
-                    className="w-full border rounded-[14px] pl-10 pr-4 py-3 text-sm bg-white"
-                  />
-                </div>
-
-                <button
-                  onClick={() => setProductFormOpen((v) => !v)}
-                  className="rounded-[14px] bg-[#123A5C] px-4 py-3 text-sm font-semibold text-white inline-flex items-center justify-center gap-2"
-                >
-                  {productFormOpen ? <X size={17} /> : <Plus size={17} />}
-                  {productFormOpen ? t("close") : t("addProduct")}
-                </button>
-              </div>
 
               {loading ? (
                 <div className="p-10 text-center text-slate-500">

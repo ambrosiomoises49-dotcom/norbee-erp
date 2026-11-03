@@ -80,13 +80,19 @@ export async function GET() {
 
     const monthStart =
       startOfMonth(now);
-
+    const yearStart =
+  new Date(
+    now.getFullYear(),
+    0,
+    1
+  );
     const todayStart =
       startOfToday();
 
     const [
       financialAccounts,
       monthSales,
+      yearSales,
       todaySales,
       monthCosts,
       centralStocks,
@@ -147,7 +153,36 @@ export async function GET() {
           },
         },
       }),
+ /*
+ * ========================================================
+ * VENDAS DO ANO - APENAS PARA O GRÁFICO
+ * ========================================================
+ */
+          prisma.sale.findMany({
+            where: {
+              companyId:
+                session.companyId,
 
+              status:
+                "COMPLETED",
+
+              createdAt: {
+                gte:
+                  yearStart,
+
+                lte:
+                  now,
+              },
+            },
+
+            select: {
+              totalAmount:
+                true,
+
+              createdAt:
+                true,
+            },
+          }),
       /*
        * ========================================================
        * VENDAS DE HOJE
@@ -761,7 +796,7 @@ export async function GET() {
             );
 
           const sales =
-            monthSales.filter(
+               yearSales.filter(
               (
                 sale: SaleRow
               ) =>

@@ -360,14 +360,17 @@ export default function VendasClient() {
         discountValue
     );
 
-  const paid =
-    paymentMethod ===
-    "CASH"
-      ? Number(
-          paidAmount || 0
-        )
-      : total;
+  const parsedPaidAmount =
+  parseMoneyInput(
+    paidAmount
+  );
 
+const paid =
+  paymentMethod ===
+  "CASH"
+    ? parsedPaidAmount ??
+      0
+    : total;
   const change =
     paid - total;
 
@@ -645,6 +648,93 @@ export default function VendasClient() {
     setBarcode("");
   }
 
+  function normalizeMoneyInput(
+  value: string
+) {
+  const raw = value
+    .replace(/\s|\u00A0/g, "")
+    .replace(/[^\d.,]/g, "");
+
+  if (!raw) {
+    return "";
+  }
+
+  const lastComma =
+    raw.lastIndexOf(",");
+
+  const lastDot =
+    raw.lastIndexOf(".");
+
+  const decimalIndex =
+    Math.max(
+      lastComma,
+      lastDot
+    );
+
+  if (
+    decimalIndex === -1
+  ) {
+    return raw.replace(
+      /[.,]/g,
+      ""
+    );
+  }
+
+  let integerPart =
+    raw
+      .slice(
+        0,
+        decimalIndex
+      )
+      .replace(
+        /[.,]/g,
+        ""
+      );
+
+  const decimalPart =
+    raw
+      .slice(
+        decimalIndex + 1
+      )
+      .replace(
+        /[.,]/g,
+        ""
+      )
+      .slice(0, 2);
+
+  if (!integerPart) {
+    integerPart = "0";
+  }
+
+  return `${integerPart}.${decimalPart}`;
+}
+
+function parseMoneyInput(
+  value: string
+) {
+  const normalized =
+    normalizeMoneyInput(
+      value
+    );
+
+  if (
+    !normalized ||
+    normalized === "."
+  ) {
+    return null;
+  }
+
+  const amount =
+    Number(
+      normalized
+    );
+
+  return Number.isFinite(
+    amount
+  )
+    ? amount
+    : null;
+}
   function addNumber(
     value: string
   ) {
@@ -738,13 +828,11 @@ export default function VendasClient() {
         method,
 
       paidAmount:
-        method ===
-        "CASH"
-          ? Number(
-              paidAmount ||
-                0
-            )
-          : total,
+  method === "CASH"
+    ? parseMoneyInput(
+        paidAmount
+      ) ?? 0
+    : total,
 
       discountAmount:
         discountValue,
@@ -785,13 +873,28 @@ export default function VendasClient() {
       );
 
     try {
-      const amountPaid =
+      const parsedAmountPaid =
         method === "CASH"
-          ? Number(
-              paidAmount ||
-                0
+          ? parseMoneyInput(
+              paidAmount
             )
           : total;
+
+      if (
+        method === "CASH" &&
+        parsedAmountPaid ===
+          null
+      ) {
+        setError(
+          "Introduza um valor recebido válido."
+        );
+
+        return;
+      }
+
+      const amountPaid =
+        parsedAmountPaid ??
+        total;
 
       if (
         method === "CASH" &&
@@ -1927,6 +2030,7 @@ export default function VendasClient() {
                   setPaymentMethod(
                     "CASH"
                   );
+                    setPaidAmount("");
 
                   setPaymentStep(
                     "cash"
@@ -2107,15 +2211,14 @@ export default function VendasClient() {
                     disabled={
                       selling
                     }
-                    onChange={(
-                      e
-                    ) =>
-                      setPaidAmount(
-                        e
-                          .target
-                          .value
+                    inputMode="decimal"
+                    onChange={(e) =>
+                    setPaidAmount(
+                      normalizeMoneyInput(
+                        e.target.value
                       )
-                    }
+                    )
+                  }
                     className="mt-1 h-14 w-full rounded-[16px] border px-4 text-right text-2xl font-black disabled:opacity-50"
                     placeholder="0"
                   />

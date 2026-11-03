@@ -56,6 +56,10 @@ export default function StockInteligenteClient() {
   const [loading, setLoading] = useState(true);
   const [currency, setCurrency] = useState("EUR");
   const [search, setSearch] = useState("");
+  const [sortOrder, setSortOrder] = useState<
+  "RECENT" | "OLDEST"
+>("RECENT");
+
   const [page, setPage] = useState(1);
 
   async function loadCompanyCurrency() {
@@ -106,18 +110,50 @@ export default function StockInteligenteClient() {
 
   return () => clearTimeout(timeout);
 }, []);
-  const filteredRows = useMemo(() => {
-    const q = search.toLowerCase().trim();
+      const filteredRows = useMemo(() => {
+        const q =
+          search
+            .toLowerCase()
+            .trim();
 
-    if (!q) return rows;
+        const filtered = q
+          ? rows.filter(
+              (row) =>
+                row.productName
+                  .toLowerCase()
+                  .includes(q) ||
+                row.internalCode
+                  .toLowerCase()
+                  .includes(q) ||
+                row.cantinaName
+                  .toLowerCase()
+                  .includes(q)
+            )
+          : [...rows];
 
-    return rows.filter(
-      (row) =>
-        row.productName.toLowerCase().includes(q) ||
-        row.internalCode.toLowerCase().includes(q) ||
-        row.cantinaName.toLowerCase().includes(q)
-    );
-  }, [rows, search]);
+        return filtered.sort(
+          (a, b) => {
+            const dateA =
+              new Date(
+                a.createdAt
+              ).getTime();
+
+            const dateB =
+              new Date(
+                b.createdAt
+              ).getTime();
+
+            return sortOrder ===
+              "RECENT"
+              ? dateB - dateA
+              : dateA - dateB;
+          }
+        );
+      }, [
+        rows,
+        search,
+        sortOrder,
+      ]);
 
   const totalPages = Math.max(
     1,
@@ -215,21 +251,52 @@ export default function StockInteligenteClient() {
 
       <div className="bg-white rounded-[24px] shadow-sm border border-slate-100 overflow-hidden">
         <div className="p-4 border-b border-slate-100">
-          <div className="relative max-w-md">
-            <Search
-              size={17}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-            />
+          <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+            <div className="relative w-full max-w-md">
+              <Search
+                size={17}
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+              />
 
-            <input
-              value={search}
+              <input
+                value={search}
+                onChange={(e) => {
+                  setSearch(
+                    e.target.value
+                  );
+
+                  setPage(1);
+                }}
+                placeholder={t(
+                  "searchProductCodeCantina"
+                )}
+                className="w-full rounded-[14px] border pl-10 pr-4 py-3 text-sm"
+              />
+            </div>
+
+            <select
+              value={sortOrder}
               onChange={(e) => {
-                setSearch(e.target.value);
+                setSortOrder(
+                  e.target.value as
+                    | "RECENT"
+                    | "OLDEST"
+                );
+
                 setPage(1);
               }}
-              placeholder={t("searchProductCodeCantina")}
-              className="w-full rounded-[14px] border pl-10 pr-4 py-3 text-sm"
-            />
+              className="w-full md:w-auto min-w-[190px] rounded-[14px] border bg-white px-4 py-3 text-sm font-medium text-slate-700"
+            >
+              <option value="RECENT">
+                {t("organizeBy")}:{" "}
+                {t("mostRecent")}
+              </option>
+
+              <option value="OLDEST">
+                {t("organizeBy")}:{" "}
+                {t("oldest")}
+              </option>
+            </select>
           </div>
         </div>
 
