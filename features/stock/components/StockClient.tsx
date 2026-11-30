@@ -2,7 +2,7 @@
 
 import { useI18n } from "@/lib/i18n";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useCallback } from "react";
 import type {
   Dispatch,
   FormEvent,
@@ -118,7 +118,32 @@ type TransferItem = {
   quantity: string;
 };
 
-type Tab = "products" | "purchase" | "transfer";
+type LossAvailability = {
+  stock: number;
+  unit: string;
+  locationId: string;
+  locationName: string;
+};
+
+type LossMonthSummary = {
+  month: number;
+  label: string;
+  lossValue: number;
+  events: number;
+};
+
+type LossYearSummary = {
+  year: number;
+
+  totalLossValue: number;
+
+  totalEvents: number;
+
+  months:
+    LossMonthSummary[];
+};
+
+type Tab = "products" | "purchase" | "transfer" | "loss";
 
 const ITEMS_PER_PAGE = 5;
 const TRANSACTIONS_PER_PAGE = 7;
@@ -138,11 +163,13 @@ export default function StockClient() {
   });
 
   const initialTab =
-    searchParams.get("tab") === "purchase"
-      ? "purchase"
-      : searchParams.get("tab") === "transfer"
-      ? "transfer"
-      : "products";
+  searchParams.get("tab") === "purchase"
+    ? "purchase"
+    : searchParams.get("tab") === "transfer"
+    ? "transfer"
+    : searchParams.get("tab") === "loss"
+    ? "loss"
+    : "products";
 
   const [tab, setTab] = useState<Tab>(initialTab);
 
@@ -221,7 +248,26 @@ export default function StockClient() {
   const [transferSelectedIds, setTransferSelectedIds] = useState<string[]>([]);
   const [transferProductQuantity, setTransferProductQuantity] = useState("");
   const [transferItems, setTransferItems] = useState<TransferItem[]>([]);
+  const [lossSearch, setLossSearch] =
+  useState("");
 
+const [lossProductId, setLossProductId] =
+  useState("");
+
+const [lossQuantity, setLossQuantity] =
+  useState("");
+
+const [lossReason, setLossReason] =
+  useState<
+    | "DAMAGED"
+    | "EXPIRED"
+    | "THEFT"
+    | "BREAKAGE"
+    | "OTHER"
+  >("DAMAGED");
+
+const [lossNotes, setLossNotes] =
+  useState("");
   const [transactionFilters, setTransactionFilters] = useState({
     start: "",
     end: "",
@@ -229,6 +275,52 @@ export default function StockClient() {
     productCode: "",
   });
 
+  const [
+  lossLocationId,
+  setLossLocationId,
+] =
+  useState("CENTRAL");
+
+const [
+  lossAvailability,
+  setLossAvailability,
+] =
+  useState<LossAvailability | null>(
+    null
+  );
+
+const [
+  lossAvailabilityLoading,
+  setLossAvailabilityLoading,
+] =
+  useState(false);
+
+const [
+  lossConfirmOpen,
+  setLossConfirmOpen,
+] =
+  useState(false);
+const [
+  lossSummaryYear,
+  setLossSummaryYear,
+] =
+  useState(
+    new Date().getFullYear()
+  );
+
+const [
+  lossYearSummary,
+  setLossYearSummary,
+] =
+  useState<LossYearSummary | null>(
+    null
+  );
+
+const [
+  lossSummaryLoading,
+  setLossSummaryLoading,
+] =
+  useState(false);
   function locale() {
     if (lang === "fr") return "fr-FR";
     if (lang === "en") return "en-GB";
@@ -306,6 +398,75 @@ export default function StockClient() {
       setTransactionsLoading(false);
     }
   }
+  
+  const loadLossYearSummary =
+  useCallback(
+    async (
+      year:
+        number
+    ) => {
+      setLossSummaryLoading(
+        true
+      );
+
+      try {
+        const response =
+          await fetch(
+            `/api/stock/losses/summary?year=${year}`,
+            {
+              cache:
+                "no-store",
+            }
+          );
+
+        const contentType =
+          response.headers.get(
+            "content-type"
+          ) || "";
+
+        if (
+          !contentType.includes(
+            "application/json"
+          )
+        ) {
+          throw new Error(
+            `Resposta inválida (${response.status})`
+          );
+        }
+
+        const data =
+          (await response.json()) as LossYearSummary & {
+            message?: string;
+          };
+
+        if (!response.ok) {
+          throw new Error(
+            data.message ||
+              "Erro ao carregar perdas."
+          );
+        }
+
+        setLossYearSummary(
+          data
+        );
+      } catch (
+        summaryError
+      ) {
+        console.error(
+          summaryError
+        );
+
+        setLossYearSummary(
+          null
+        );
+      } finally {
+        setLossSummaryLoading(
+          false
+        );
+      }
+    },
+    []
+  ); 
 
  useEffect(() => {
   const timeout = setTimeout(() => {
@@ -315,6 +476,37 @@ export default function StockClient() {
 
   return () => clearTimeout(timeout);
 }, []);
+
+ useEffect(() => {
+  if (
+    tab !==
+    "loss"
+  ) {
+    return;
+  }
+
+  const timeout =
+    window.setTimeout(
+      () => {
+        void loadLossYearSummary(
+          lossSummaryYear
+        );
+      },
+      0
+    );
+
+  return () => {
+    window.clearTimeout(
+      timeout
+    );
+  };
+}, [
+  tab,
+  lossSummaryYear,
+  loadLossYearSummary,
+]);
+
+
   const filteredProducts = useMemo(() => {
   const q = search.toLowerCase().trim();
   const b = barcodeSearch.toLowerCase().trim();
@@ -412,6 +604,198 @@ export default function StockClient() {
       )
       .slice(0, 8);
   }, [products, transferSearch]);
+
+  const lossMatches = useMemo(() => {
+  const q =
+    lossSearch
+      .toLowerCase()
+      .trim();
+
+  if (!q) return [];
+
+  return products
+    .filter(
+      (product) =>
+        product.name
+          .toLowerCase()
+          .includes(q) ||
+        product.internalCode
+          .toLowerCase()
+          .includes(q) ||
+        (product.barcode || "")
+          .toLowerCase()
+          .includes(q)
+    )
+    .slice(0, 8);
+}, [products, lossSearch]);
+
+const selectedLossProduct =
+  useMemo(() => {
+    return (
+      products.find(
+        (product) =>
+          product.id ===
+          lossProductId
+      ) || null
+    );
+  }, [
+    products,
+    lossProductId,
+  ]);
+ useEffect(() => {
+    const timeout =
+      window.setTimeout(
+        async () => {
+          if (
+            !lossProductId ||
+            !lossLocationId
+          ) {
+            setLossAvailability(
+              null
+            );
+            setLossQuantity(
+              ""
+            );
+            return;
+          }
+
+          setLossAvailabilityLoading(
+            true
+          );
+
+          try {
+            const params =
+              new URLSearchParams({
+                productId:
+                  lossProductId,
+                locationId:
+                  lossLocationId,
+              });
+
+            const response =
+              await fetch(
+                `/api/stock/losses/availability?${params.toString()}`,
+                {
+                  cache:
+                    "no-store",
+                }
+              );
+
+            const contentType =
+              response.headers.get(
+                "content-type"
+              ) || "";
+
+            if (
+              !contentType.includes(
+                "application/json"
+              )
+            ) {
+              throw new Error(
+                `Resposta inválida da API (${response.status})`
+              );
+            }
+
+            const data =
+              (await response.json()) as LossAvailability & {
+                message?: string;
+              };
+
+            if (!response.ok) {
+              setError(
+                data.message ||
+                  "Não foi possível carregar o stock do produto."
+              );
+              setLossAvailability(
+                null
+              );
+              return;
+            }
+
+            setLossAvailability({
+              stock:
+                Number(
+                  data.stock || 0
+                ),
+              unit:
+                data.unit ||
+                selectedLossProduct?.unit ||
+                "UN",
+              locationId:
+                data.locationId,
+              locationName:
+                data.locationName,
+            });
+
+            setLossQuantity(
+              ""
+            );
+          } catch (
+            availabilityError
+          ) {
+            console.error(
+              availabilityError
+            );
+
+            setError(
+              "Não foi possível carregar o stock disponível neste local."
+            );
+
+            setLossAvailability(
+              null
+            );
+          } finally {
+            setLossAvailabilityLoading(
+              false
+            );
+          }
+        },
+        0
+      );
+
+    return () => {
+      window.clearTimeout(
+        timeout
+      );
+    };
+  }, [
+    lossLocationId,
+    lossProductId,
+    selectedLossProduct?.unit,
+  ]);
+const lossCurrentStock =
+  Number(
+    lossAvailability?.stock ||
+      0
+  );
+
+const lossQuantityNumber =
+  Number(
+    lossQuantity || 0
+  );
+
+const lossRemainingStock =
+  Math.max(
+    0,
+    lossCurrentStock -
+      (
+        Number.isFinite(
+          lossQuantityNumber
+        )
+          ? lossQuantityNumber
+          : 0
+      )
+  );
+
+const lossLocationName =
+  lossLocationId ===
+  "CENTRAL"
+    ? "Stock central"
+    : cantinas.find(
+        (cantina) =>
+          cantina.id ===
+          lossLocationId
+      )?.name || "-";
 
   const productTotalPages = Math.max(
     1,
@@ -1073,6 +1457,252 @@ export default function StockClient() {
       setSaving(false);
     }
   }
+  function handleLossLocationChange(
+    value: string
+  ) {
+    setLossLocationId(
+      value
+    );
+
+    setLossSearch(
+      ""
+    );
+
+    setLossProductId(
+      ""
+    );
+
+    setLossQuantity(
+      ""
+    );
+
+    setLossAvailability(
+      null
+    );
+
+    setError(
+      ""
+    );
+  }
+
+  function registerLoss(
+    e: FormEvent<HTMLFormElement>
+  ) {
+    e.preventDefault();
+
+    setError("");
+
+    if (!lossLocationId) {
+      setError(
+        "Selecione o local da perda."
+      );
+      return;
+    }
+
+    if (!lossProductId) {
+      setError(
+        t(
+          "chooseLossProduct"
+        )
+      );
+      return;
+    }
+
+    if (
+      lossAvailabilityLoading
+    ) {
+      setError(
+        "O stock ainda está a ser carregado."
+      );
+      return;
+    }
+
+    if (!lossAvailability) {
+      setError(
+        "Não foi possível determinar o stock disponível neste local."
+      );
+      return;
+    }
+
+    const quantity =
+      Number(
+        lossQuantity
+      );
+
+    if (
+      !Number.isInteger(
+        quantity
+      ) ||
+      quantity <= 0
+    ) {
+      setError(
+        t(
+          "invalidQuantity"
+        )
+      );
+      return;
+    }
+
+    if (
+      quantity >
+      lossCurrentStock
+    ) {
+      setError(
+        t(
+          "lossQuantityTooHigh"
+        )
+      );
+      return;
+    }
+
+    setLossConfirmOpen(
+      true
+    );
+  }
+
+  async function confirmLoss() {
+    if (
+      !lossProductId ||
+      !lossAvailability
+    ) {
+      return;
+    }
+
+    const quantity =
+      Number(
+        lossQuantity
+      );
+
+    if (
+      !Number.isInteger(
+        quantity
+      ) ||
+      quantity <= 0 ||
+      quantity >
+        lossCurrentStock
+    ) {
+      setLossConfirmOpen(
+        false
+      );
+
+      setError(
+        t(
+          "invalidQuantity"
+        )
+      );
+
+      return;
+    }
+
+    setSaving(
+      true
+    );
+
+    setError(
+      ""
+    );
+
+    try {
+      const res =
+        await fetch(
+          "/api/stock/losses",
+          {
+            method:
+              "POST",
+
+            headers: {
+              "Content-Type":
+                "application/json",
+            },
+
+            body:
+              JSON.stringify({
+                productId:
+                  lossProductId,
+
+                cantinaId:
+                  lossLocationId ===
+                  "CENTRAL"
+                    ? null
+                    : lossLocationId,
+
+                quantity,
+
+                reason:
+                  lossReason,
+
+                notes:
+                  lossNotes,
+              }),
+          }
+        );
+
+      const data =
+        await res
+          .json()
+          .catch(
+            () => null
+          );
+
+      if (!res.ok) {
+        setError(
+          data?.message ||
+            t(
+              "lossRegisterError"
+            )
+        );
+        return;
+      }
+
+      setLossConfirmOpen(
+        false
+      );
+
+      setLossSearch(
+        ""
+      );
+
+      setLossProductId(
+        ""
+      );
+
+      setLossQuantity(
+        ""
+      );
+
+      setLossReason(
+        "DAMAGED"
+      );
+
+      setLossNotes(
+        ""
+      );
+
+      setLossAvailability(
+        null
+      );
+
+      await loadStock();
+
+      await loadLossYearSummary(
+        lossSummaryYear
+      );
+
+      setTab(
+        "products"
+      );
+    } catch {
+      setError(
+        t(
+          "lossRegisterError"
+        )
+      );
+    } finally {
+      setSaving(
+        false
+      );
+    }
+  }
 
   function isStockIn(type: string) {
     return [
@@ -1124,6 +1754,21 @@ export default function StockClient() {
               icon={<ArrowRightLeft size={15} />}
               label={t("transfer")}
             />
+            <TabButton
+                active={
+                  tab === "loss"
+                }
+                onClick={() => {
+                  setError("");
+                  setTab("loss");
+                }}
+                icon={
+                  <AlertTriangle
+                    size={15}
+                  />
+                }
+                label={t("losses")}
+              />
 
             <TabButton
               active={false}
@@ -1887,6 +2532,410 @@ export default function StockClient() {
         </div>
       )}
 
+      {tab === "loss" && (
+        <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
+          <Panel
+            title={
+              t(
+                "registerLoss"
+              )
+            }
+            color="green"
+            className="xl:col-span-2"
+          >
+            <form
+              onSubmit={
+                registerLoss
+              }
+              className="space-y-5"
+            >
+              {/* LOCAL DA PERDA */}
+              <div>
+                <label className="block text-xs font-semibold text-slate-500 mb-2">
+                  {t(
+                    "location"
+                  )}
+                </label>
+
+                <select
+                  value={
+                    lossLocationId
+                  }
+                  onChange={(e) =>
+                    handleLossLocationChange(
+                      e.target.value
+                    )
+                  }
+                  className="w-full border border-slate-300 rounded-[14px] px-4 text-sm font-semibold bg-white text-slate-700 outline-none focus:border-red-400"
+                  style={{ height: 46 }}
+                >
+                  <option value="CENTRAL">
+                    Stock central
+                  </option>
+
+                  {cantinas.map(
+                    (
+                      cantina
+                    ) => (
+                      <option
+                        key={
+                          cantina.id
+                        }
+                        value={
+                          cantina.id
+                        }
+                      >
+                        {
+                          cantina.name
+                        }
+                        {cantina.code
+                          ? ` — ${cantina.code}`
+                          : ""}
+                      </option>
+                    )
+                  )}
+                </select>
+              </div>
+
+              {/* PRODUTO */}
+              <div className="relative">
+                <label className="block text-xs font-semibold text-slate-500 mb-2">
+                  {t(
+                    "product"
+                  )}
+                </label>
+
+                <div className="relative">
+                  <Search
+                    size={17}
+                    className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                  />
+
+                  <input
+                    value={
+                      lossSearch
+                    }
+                    onChange={(e) => {
+                      setLossSearch(
+                        e.target.value
+                      );
+
+                      if (
+                        lossProductId
+                      ) {
+                        setLossProductId(
+                          ""
+                        );
+
+                        setLossQuantity(
+                          ""
+                        );
+
+                        setLossAvailability(
+                          null
+                        );
+                      }
+                    }}
+                    placeholder={
+                      t(
+                        "searchProductCodeBarcode"
+                      )
+                    }
+                    className="w-full border border-slate-300 rounded-[14px] pl-10 pr-4 text-sm bg-white outline-none focus:border-red-400"
+                    style={{ height: 46 }}
+                  />
+                </div>
+
+                {lossSearch &&
+                  !lossProductId && (
+                    <div className="absolute left-0 right-0 z-40 mt-2 max-h-[270px] overflow-y-auto rounded-[16px] bg-white border border-slate-200 shadow-xl">
+                      {lossMatches.length ===
+                      0 ? (
+                        <div className="p-4 text-sm text-red-600">
+                          {t(
+                            "productNotFound"
+                          )}
+                        </div>
+                      ) : (
+                        <div className="divide-y">
+                          {lossMatches.map(
+                            (
+                              product
+                            ) => (
+                              <button
+                                key={
+                                  product.id
+                                }
+                                type="button"
+                                onClick={() => {
+                                  setLossProductId(
+                                    product.id
+                                  );
+
+                                  setLossSearch(
+                                    product.name
+                                  );
+
+                                  setLossQuantity(
+                                    ""
+                                  );
+
+                                  setLossAvailability(
+                                    null
+                                  );
+
+                                  setError(
+                                    ""
+                                  );
+                                }}
+                                className="w-full flex items-center justify-between gap-3 px-4 py-3 text-left hover:bg-slate-50"
+                              >
+                                <div className="min-w-0">
+                                  <p className="truncate text-sm font-semibold text-slate-800">
+                                    {
+                                      product.name
+                                    }
+                                  </p>
+
+                                  <p className="text-xs text-slate-500">
+                                    {
+                                      product.internalCode
+                                    }
+                                  </p>
+                                </div>
+
+                                <span className="shrink-0 text-xs text-slate-400">
+                                  {
+                                    product.unit
+                                  }
+                                </span>
+                              </button>
+                            )
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  )}
+              </div>
+
+              {/* STOCK / QUANTIDADE / STOCK APÓS */}
+              {selectedLossProduct && (
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                  <div className="rounded-[16px] border border-slate-300 bg-slate-50 px-4 flex flex-col justify-center"
+                    style={{ height: 76 }}>
+                    <p className="text-xs font-medium text-slate-500">
+                      {t(
+                        "currentStock"
+                      )}
+                    </p>
+
+                    <p className="mt-1 text-[22px] leading-none font-black text-slate-900">
+                      {lossAvailabilityLoading
+                        ? "..."
+                        : lossCurrentStock}{" "}
+                      {
+                        selectedLossProduct.unit
+                      }
+                    </p>
+                  </div>
+
+                  <div className="rounded-[16px] border border-slate-300 bg-white px-4 flex flex-col justify-center"
+                    style={{ height: 76 }}>
+                    <label className="text-xs font-medium text-slate-500">
+                      {t(
+                        "lostQuantity"
+                      )}
+                    </label>
+
+                    <input
+                      type="number"
+                      min="1"
+                      max={
+                        lossCurrentStock
+                      }
+                      step="1"
+                      value={
+                        lossQuantity
+                      }
+                      onChange={(e) =>
+                        setLossQuantity(
+                          e.target.value
+                        )
+                      }
+                      disabled={
+                        lossAvailabilityLoading ||
+                        !lossAvailability ||
+                        lossCurrentStock <= 0
+                      }
+                      className="mt-1 w-full border-0 bg-transparent p-0 text-[22px] leading-none font-black text-slate-900 outline-none disabled:text-slate-400"
+                    />
+                  </div>
+
+                  <div className="rounded-[16px] border border-red-200 bg-red-50 px-4 flex flex-col justify-center"
+                    style={{ height: 76 }}>
+                    <p className="text-xs font-medium text-red-500">
+                      {t(
+                        "stockAfterLoss"
+                      )}
+                    </p>
+
+                    <p className="mt-1 text-[22px] leading-none font-black text-red-600">
+                      {
+                        lossRemainingStock
+                      }{" "}
+                      {
+                        selectedLossProduct.unit
+                      }
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {/* MOTIVO */}
+              <div>
+                <label className="block text-xs font-semibold text-slate-500 mb-2">
+                  {t(
+                    "lossReason"
+                  )}
+                </label>
+
+                <select
+                  value={
+                    lossReason
+                  }
+                  onChange={(e) =>
+                    setLossReason(
+                      e.target
+                        .value as
+                        | "DAMAGED"
+                        | "EXPIRED"
+                        | "THEFT"
+                        | "BREAKAGE"
+                        | "OTHER"
+                    )
+                  }
+                  className="w-full border border-slate-300 rounded-[14px] px-4 text-sm bg-white outline-none focus:border-red-400"
+                  style={{ height: 46 }}
+                >
+                  <option value="DAMAGED">
+                    {t(
+                      "lossDamaged"
+                    )}
+                  </option>
+
+                  <option value="EXPIRED">
+                    {t(
+                      "lossExpired"
+                    )}
+                  </option>
+
+                  <option value="THEFT">
+                    {t(
+                      "lossTheft"
+                    )}
+                  </option>
+
+                  <option value="BREAKAGE">
+                    {t(
+                      "lossBreakage"
+                    )}
+                  </option>
+
+                  <option value="OTHER">
+                    {t(
+                      "other"
+                    )}
+                  </option>
+                </select>
+              </div>
+
+              {/* OBSERVAÇÃO */}
+              <textarea
+                value={
+                  lossNotes
+                }
+                onChange={(e) =>
+                  setLossNotes(
+                    e.target.value
+                  )
+                }
+                placeholder={
+                  t(
+                    "lossNotesPlaceholder"
+                  )
+                }
+                className="w-full resize-y border border-slate-300 rounded-[14px] px-4 py-3 text-sm outline-none focus:border-red-400"
+                style={{ minHeight: 90 }}
+              />
+
+              <div className="flex justify-end">
+                <button
+                  type="submit"
+                  disabled={
+                    saving ||
+                    !lossProductId ||
+                    !lossAvailability ||
+                    lossAvailabilityLoading ||
+                    !lossQuantity ||
+                    lossCurrentStock <= 0
+                  }
+                  className="rounded-[16px] bg-red-600 px-6 py-3 text-white font-semibold disabled:cursor-not-allowed disabled:opacity-40 hover:bg-red-700"
+                >
+                  {saving
+                    ? t(
+                        "registering"
+                      )
+                    : t(
+                        "registerLoss"
+                      )}
+                </button>
+              </div>
+            </form>
+          </Panel>
+
+          <div className="space-y-3">
+            <div className="rounded-[22px] bg-white border border-slate-100 shadow-sm p-5 h-fit">
+              <div className="flex items-start gap-3">
+                <div className="w-10 h-10 rounded-[14px] bg-red-50 text-red-600 flex items-center justify-center shrink-0">
+                  <AlertTriangle
+                    size={20}
+                  />
+                </div>
+
+                <div>
+                  <p className="font-bold text-slate-800">
+                    {t(
+                      "lossAttention"
+                    )}
+                  </p>
+
+                  <p className="text-sm text-slate-500 mt-1">
+                    {t(
+                      "lossAttentionDescription"
+                    )}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <LossYearCard
+              year={
+                lossSummaryYear
+              }
+              onYearChange={
+                setLossSummaryYear
+              }
+              summary={
+                lossYearSummary
+              }
+              loading={
+                lossSummaryLoading
+              }
+            />
+          </div>
+        </div>
+      )}
+
       {transactionsOpen && (
         <FullOverlay
           title={t("stockTransactions")}
@@ -2266,6 +3315,88 @@ export default function StockClient() {
             }
           />
         </FullOverlay>
+      )}
+
+     {lossConfirmOpen && (
+        <div
+          onMouseDown={() => {
+            if (!saving) {
+              setLossConfirmOpen(false);
+            }
+          }}
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 9999,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            backgroundColor: "rgba(15, 23, 42, 0.35)",
+            padding: 16,
+          }}
+        >
+          <div
+            onMouseDown={(e) =>
+              e.stopPropagation()
+            }
+            style={{
+              width: 420,
+              maxWidth: "calc(100vw - 32px)",
+              backgroundColor: "#ffffff",
+              border: "1px solid #e2e8f0",
+              borderRadius: 18,
+              overflow: "hidden",
+              boxShadow:
+                "0 24px 70px rgba(15, 23, 42, 0.24)",
+            }}
+          >
+            <div className="flex items-start gap-3 px-5 py-5">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-red-50 text-red-600">
+                <AlertTriangle
+                  size={18}
+                />
+              </div>
+
+              <div className="min-w-0 flex-1">
+                <h3 className="text-[15px] font-bold text-slate-900">
+                  Confirmar perda
+                </h3>
+
+                <p className="mt-1 text-[13px] leading-5 text-slate-500">
+                  Tem a certeza de que deseja registar esta perda?
+                </p>
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-2 border-t border-slate-100 px-5 py-4">
+              <button
+                type="button"
+                onClick={() =>
+                  setLossConfirmOpen(
+                    false
+                  )
+                }
+                disabled={saving}
+                className="h-9 rounded-[10px] border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
+              >
+                Cancelar
+              </button>
+
+              <button
+                type="button"
+                onClick={() =>
+                  void confirmLoss()
+                }
+                disabled={saving}
+                className="h-9 rounded-[10px] bg-red-600 px-4 text-sm font-semibold text-white transition hover:bg-red-700 disabled:opacity-50"
+              >
+                {saving
+                  ? "A registar..."
+                  : "Confirmar perda"}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
 
       {editingProduct && (
@@ -2693,5 +3824,396 @@ function Pagination({
         </button>
       </div>
     </div>
+  );
+}
+function LossYearCard({
+  year,
+  onYearChange,
+  summary,
+  loading,
+}: {
+  year: number;
+
+  onYearChange: (
+    year: number
+  ) => void;
+
+  summary:
+    LossYearSummary | null;
+
+  loading:
+    boolean;
+}) {
+  const currentYear =
+    new Date().getFullYear();
+
+  const years =
+    Array.from(
+      {
+        length: 5,
+      },
+      (
+        _,
+        index
+      ) =>
+        currentYear -
+        index
+    );
+
+  const months =
+    summary?.months || [];
+
+  const maxValue =
+    Math.max(
+      1,
+      ...months.map(
+        (
+          month
+        ) =>
+          Number(
+            month.lossValue ||
+              0
+          )
+      )
+    );
+
+  return (
+    <div
+      className="
+        rounded-[22px]
+        border
+        border-slate-100
+        bg-white
+        p-5
+        shadow-sm
+      "
+    >
+      {/* CABEÇALHO */}
+
+      <div
+        className="
+          flex
+          items-center
+          justify-between
+          gap-3
+        "
+      >
+        <p
+          className="
+            text-[14px]
+            font-bold
+            text-slate-900
+          "
+        >
+          Valor das perdas
+        </p>
+
+        <select
+          value={
+            year
+          }
+          onChange={(
+            e
+          ) =>
+            onYearChange(
+              Number(
+                e.target.value
+              )
+            )
+          }
+          className="
+            h-8
+            rounded-[10px]
+            border
+            border-slate-200
+            bg-white
+            px-2.5
+            text-[12px]
+            font-semibold
+            text-slate-700
+            outline-none
+          "
+        >
+          {years.map(
+            (
+              item
+            ) => (
+              <option
+                key={
+                  item
+                }
+                value={
+                  item
+                }
+              >
+                {item}
+              </option>
+            )
+          )}
+        </select>
+      </div>
+
+      {loading ? (
+        <div
+          className="
+            flex
+            h-[180px]
+            items-center
+            justify-center
+            text-xs
+            text-slate-400
+          "
+        >
+          A carregar...
+        </div>
+      ) : (
+        <>
+          {/* TOTAL */}
+
+          <div
+            className="
+              mt-5
+              
+            "
+          >
+            <div>
+              <p
+                className="
+                  text-[11px]
+                  font-bold
+                  text-slate-900
+                "
+              >
+                Total perdido
+              </p>
+
+              <p
+                className="
+                  mt-1
+                  text-[24px]
+                  font-black
+                  leading-none
+                  text-red-600
+                  tabular-nums
+                "
+              >
+                {formatKz(
+                  summary?.totalLossValue ||
+                    0
+                )}
+              </p>
+            </div>
+
+          </div>
+
+          {/* GRÁFICO */}
+
+          <div
+            className="
+              mt-6
+            "
+          >
+            <p
+              className="
+                mb-3
+                text-[11px]
+                font-bold
+                text-slate-900
+              "
+            >
+              Perdas mensais
+            </p>
+
+            <div
+              className="
+                flex
+                h-[135px]
+                items-end
+                gap-1
+              "
+            >
+              {months.map(
+                (
+                  month
+                ) => {
+                  const value =
+                    Number(
+                      month.lossValue ||
+                        0
+                    );
+
+                  /*
+                   * A maior perda do ano
+                   * ocupa 75 px.
+                   */
+                  const barHeight =
+                    value >
+                    0
+                      ? Math.max(
+                          10,
+                          (
+                            value /
+                            maxValue
+                          ) *
+                            75
+                        )
+                      : 0;
+
+                  return (
+                    <div
+                      key={
+                        month.month
+                      }
+                      className="
+                        flex
+                        min-w-0
+                        flex-1
+                        flex-col
+                        items-center
+                        justify-end
+                      "
+                      title={`${month.label}: ${formatKz(
+                        value
+                      )}`}
+                    >
+                      {/* VALOR */}
+
+                      <div
+                        className="
+                          flex
+                          h-[22px]
+                          items-end
+                          justify-center
+                        "
+                      >
+                        {value >
+                          0 && (
+                          <span
+                            className="
+                              whitespace-nowrap
+                              text-[9px]
+                              font-bold
+                              text-slate-600
+                            "
+                          >
+                            {compactKz(
+                              value
+                            )}
+                          </span>
+                        )}
+                      </div>
+
+                      {/* ÁREA DA BARRA */}
+
+                      <div
+                        className="
+                          flex
+                          h-[78px]
+                          w-full
+                          items-end
+                          justify-center
+                        "
+                      >
+                        {value >
+                          0 && (
+                          <div
+                            style={{
+                              width:
+                                "8px",
+
+                              height:
+                                `${barHeight}px`,
+
+                              backgroundColor:
+                                "#ef4444",
+
+                              borderRadius:
+                                "4px 4px 0 0",
+                            }}
+                          />
+                        )}
+                      </div>
+
+                      {/* MÊS */}
+
+                      <span
+                        className="
+                          mt-2
+                          text-[10px]
+                          font-medium
+                          text-slate-900
+                        "
+                      >
+                        {
+                          month.label
+                        }
+                      </span>
+                    </div>
+                  );
+                }
+              )}
+            </div>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+function formatKz(
+  value: number
+) {
+  return `${new Intl.NumberFormat(
+    "pt-PT",
+    {
+      maximumFractionDigits:
+        0,
+    }
+  ).format(
+    Number(
+      value || 0
+    )
+  )} Kz`;
+}
+
+function compactKz(
+  value: number
+) {
+  const amount =
+    Number(
+      value || 0
+    );
+
+  if (
+    Math.abs(
+      amount
+    ) >=
+    1_000_000
+  ) {
+    return `${(
+      amount /
+      1_000_000
+    ).toFixed(
+      1
+    )}M`;
+  }
+
+  if (
+    Math.abs(
+      amount
+    ) >=
+    1_000
+  ) {
+    return `${(
+      amount /
+      1_000
+    ).toFixed(
+      0
+    )}k`;
+  }
+
+  return String(
+    Math.round(
+      amount
+    )
   );
 }

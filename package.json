@@ -17,6 +17,7 @@
     "country-flag-icons": "^1.6.17",
     "cuid": "^3.0.0",
     "currency-codes": "^2.2.0",
+    "html-to-image": "^1.11.13",
     "js-cookie": "^3.0.5",
     "jsonwebtoken": "^9.0.3",
     "jspdf": "^4.2.1",

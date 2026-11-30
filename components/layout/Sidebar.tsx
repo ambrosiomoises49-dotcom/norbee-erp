@@ -93,49 +93,125 @@ export default function Sidebar() {
   ];
 
   return (
-    <aside className="w-[200px] min-h-screen bg-[#123A5C] text-white">
-      <div className="h-[110px] flex items-center gap-4 px-7 border-b border-white/10">
-        <div className="size-17 rounded-full overflow-hidden shrink-0">
-  <img
-    src="/logo_norbee1.png"
-    alt="Norbee"
-    className="w-full h-full object-cover"
-  />
-</div>
+    <>
+      {/* =================================================
+          SPACE RESERVED FOR THE FIXED SIDEBAR
+          ================================================= */}
 
-        <h1 className="text-2xl font-semibold tracking-wide">
-          Norbee
-        </h1>
-      </div>
+      <div
+        className="
+          w-[200px]
+          shrink-0
+        "
+        aria-hidden="true"
+      />
 
-      <nav className="pt-6">
-        {menuItems.map((item) => {
-          const Icon = item.icon;
+      {/* =================================================
+          FIXED SIDEBAR
+          ================================================= */}
 
-          const isActive =
-            pathname === item.href ||
-            pathname.startsWith(item.href + "/");
+      <aside
+        className="
+          fixed
+          left-0
+          top-0
+          z-40
+          w-[200px]
+          bg-[#123A5C]
+          text-white
+        "
+        style={{
+          height: "100dvh",
+        }}
+      >
+        {/* =================================================
+            LOGO
+            ================================================= */}
 
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={[
-                "flex items-center gap-4 px-8 py-4 text-lg cursor-pointer transition-all duration-200",
-                "hover:bg-[#F5C542] hover:text-[#0B2540]",
-                "hover:rounded-l-[18px]",
-                isActive
-                  ? "bg-[#F5C542] text-[#0B2540] rounded-l-[18px]"
-                  : "text-white",
-              ].join(" ")}
-            >
-              <Icon size={22} />
+        <div
+          className="
+            flex
+            h-[110px]
+            items-center
+            gap-4
+            border-b
+            border-white/10
+            px-7
+          "
+        >
+          <div
+            className="
+              size-17
+              shrink-0
+              overflow-hidden
+              rounded-full
+            "
+          >
+            <img
+              src="/logo_norbee1.png"
+              alt="Norbee"
+              className="
+                h-full
+                w-full
+                object-cover
+              "
+            />
+          </div>
 
-              <span>{item.label}</span>
-            </Link>
-          );
-        })}
-      </nav>
-    </aside>
+          <h1
+            className="
+              text-2xl
+              font-semibold
+              tracking-wide
+            "
+          >
+            Norbee
+          </h1>
+        </div>
+
+        {/* =================================================
+            NAVIGATION
+            ================================================= */}
+
+        <nav className="pt-6">
+          {menuItems.map((item) => {
+            const Icon = item.icon;
+
+            const isActive =
+              pathname === item.href ||
+              pathname.startsWith(
+                item.href + "/"
+              );
+
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={[
+                  "flex items-center gap-4 px-8 py-3 text-lg cursor-pointer transition-all duration-200",
+
+                  "hover:bg-[#F5C542] hover:text-[#0B2540]",
+
+                  "hover:rounded-l-[18px]",
+
+                  isActive
+                    ? "bg-[#F5C542] text-[#0B2540] rounded-l-[18px]"
+                    : "text-white",
+                ].join(" ")}
+              >
+                <Icon
+                  size={22}
+                  className="shrink-0"
+                />
+
+                <span>
+                  {item.label}
+                </span>
+              </Link>
+            );
+          })}
+        </nav>
+      </aside>
+    </>
   );
 }

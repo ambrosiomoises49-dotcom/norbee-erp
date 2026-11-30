@@ -530,3 +530,92 @@ export async function repairZeroCostTransferBatches({
     skipped,
   };
 }
+export async function consumeFifoForLoss({
+  tx,
+  companyId,
+  productId,
+  cantinaId,
+  quantity,
+}: {
+  tx: Tx;
+  companyId: string;
+  productId: string;
+  cantinaId: string | null;
+  quantity: number;
+}) {
+  if (
+    !Number.isFinite(quantity) ||
+    quantity <= 0
+  ) {
+    throw new Error("LOSS_QUANTITY_INVALID");
+  }
+
+  let remaining = quantity;
+  let totalCost = 0;
+
+  const batches =
+    await tx.stockBatch.findMany({
+      where: {
+        companyId,
+        productId,
+        cantinaId,
+        remainingQuantity: {
+          gt: 0,
+        },
+      },
+      orderBy: {
+        createdAt: "asc",
+      },
+    });
+
+  const available = batches.reduce(
+    (sum, batch) =>
+      sum + batch.remainingQuantity,
+    0
+  );
+
+  if (available < quantity) {
+    throw new Error(
+      "FIFO_STOCK_INSUFFICIENT"
+    );
+  }
+
+  for (const batch of batches) {
+    if (remaining <= 0) {
+      break;
+    }
+
+    const used = Math.min(
+      batch.remainingQuantity,
+      remaining
+    );
+
+    const unitCost =
+      Number(batch.unitCost);
+
+    totalCost +=
+      used * unitCost;
+
+    await tx.stockBatch.update({
+      where: {
+        id: batch.id,
+      },
+      data: {
+        remainingQuantity: {
+          decrement: used,
+        },
+      },
+    });
+
+    remaining -= used;
+  }
+
+  return {
+    quantity,
+    totalCost,
+    unitCost:
+      quantity > 0
+        ? totalCost / quantity
+        : 0,
+  };
+}

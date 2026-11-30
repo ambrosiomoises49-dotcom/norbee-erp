@@ -35,7 +35,101 @@ type Dictionary = Record<
 
 
 const dictionary: Dictionary = {
+losses: {
+  pt: "Perdas",
+  fr: "Pertes",
+  en: "Losses",
+},
 
+registerLoss: {
+  pt: "Registar perda",
+  fr: "Enregistrer une perte",
+  en: "Register loss",
+},
+
+lostQuantity: {
+  pt: "Quantidade perdida",
+  fr: "Quantité perdue",
+  en: "Lost quantity",
+},
+
+lossReason: {
+  pt: "Motivo da perda",
+  fr: "Motif de la perte",
+  en: "Loss reason",
+},
+
+lossDamaged: {
+  pt: "Danificado",
+  fr: "Endommagé",
+  en: "Damaged",
+},
+
+lossExpired: {
+  pt: "Expirado",
+  fr: "Expiré",
+  en: "Expired",
+},
+
+lossTheft: {
+  pt: "Roubo",
+  fr: "Vol",
+  en: "Theft",
+},
+
+lossBreakage: {
+  pt: "Quebra",
+  fr: "Casse",
+  en: "Breakage",
+},
+
+stockAfterLoss: {
+  pt: "Stock após perda",
+  fr: "Stock après perte",
+  en: "Stock after loss",
+},
+
+chooseLossProduct: {
+  pt: "Escolha o produto da perda.",
+  fr: "Choisissez le produit concerné par la perte.",
+  en: "Choose the product for the loss.",
+},
+
+lossQuantityTooHigh: {
+  pt: "A quantidade da perda é superior ao stock disponível.",
+  fr: "La quantité perdue est supérieure au stock disponible.",
+  en: "The loss quantity exceeds the available stock.",
+},
+
+confirmLossQuestion: {
+  pt: "Tem a certeza de que deseja registar esta perda?",
+  fr: "Êtes-vous sûr de vouloir enregistrer cette perte ?",
+  en: "Are you sure you want to register this loss?",
+},
+
+lossRegisterError: {
+  pt: "Erro ao registar a perda.",
+  fr: "Erreur lors de l'enregistrement de la perte.",
+  en: "Error registering the loss.",
+},
+
+lossNotesPlaceholder: {
+  pt: "Observação sobre a perda",
+  fr: "Observation concernant la perte",
+  en: "Loss notes",
+},
+
+lossAttention: {
+  pt: "Atenção",
+  fr: "Attention",
+  en: "Attention",
+},
+
+lossAttentionDescription: {
+  pt: "Ao confirmar, a quantidade será retirada definitivamente do stock e registada no histórico.",
+  fr: "Après confirmation, la quantité sera définitivement retirée du stock et enregistrée dans l'historique.",
+  en: "Once confirmed, the quantity will be permanently removed from stock and recorded in the history.",
+},
 mostRecent: {
   pt: "Recentes",
   fr: "Plus récents",
