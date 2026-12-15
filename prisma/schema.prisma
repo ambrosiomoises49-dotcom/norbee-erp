@@ -557,7 +557,7 @@ model Sale {
   userId    String?
 
   saleNumber      String // sequencial (formato AGT ou local)
-  clientRequestId String? @unique
+  clientRequestId String?
 
   subtotal     Decimal @default(0) @db.Decimal(15, 2)
   taxAmount    Decimal @default(0) @db.Decimal(15, 2)
