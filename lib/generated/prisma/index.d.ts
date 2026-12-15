@@ -143,6 +143,11 @@ export type Event = $Result.DefaultSelection<Prisma.$EventPayload>
  * 
  */
 export type Invoice = $Result.DefaultSelection<Prisma.$InvoicePayload>
+/**
+ * Model BusinessGoal
+ * 
+ */
+export type BusinessGoal = $Result.DefaultSelection<Prisma.$BusinessGoalPayload>
 
 /**
  * Enums
@@ -783,6 +788,16 @@ export class PrismaClient<
     * ```
     */
   get invoice(): Prisma.InvoiceDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.businessGoal`: Exposes CRUD operations for the **BusinessGoal** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more BusinessGoals
+    * const businessGoals = await prisma.businessGoal.findMany()
+    * ```
+    */
+  get businessGoal(): Prisma.BusinessGoalDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -1242,7 +1257,8 @@ export namespace Prisma {
     StockBatch: 'StockBatch',
     StockBatchConsumption: 'StockBatchConsumption',
     Event: 'Event',
-    Invoice: 'Invoice'
+    Invoice: 'Invoice',
+    BusinessGoal: 'BusinessGoal'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -1258,7 +1274,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "company" | "user" | "cantina" | "category" | "costCategory" | "supplier" | "product" | "centralStock" | "cantinaStock" | "purchase" | "purchaseItem" | "stockTransfer" | "stockTransferItem" | "stockMovement" | "sale" | "saleItem" | "cost" | "employee" | "salaryPayment" | "financeTransaction" | "notification" | "financialAccount" | "stockBatch" | "stockBatchConsumption" | "event" | "invoice"
+      modelProps: "company" | "user" | "cantina" | "category" | "costCategory" | "supplier" | "product" | "centralStock" | "cantinaStock" | "purchase" | "purchaseItem" | "stockTransfer" | "stockTransferItem" | "stockMovement" | "sale" | "saleItem" | "cost" | "employee" | "salaryPayment" | "financeTransaction" | "notification" | "financialAccount" | "stockBatch" | "stockBatchConsumption" | "event" | "invoice" | "businessGoal"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -3186,6 +3202,80 @@ export namespace Prisma {
           }
         }
       }
+      BusinessGoal: {
+        payload: Prisma.$BusinessGoalPayload<ExtArgs>
+        fields: Prisma.BusinessGoalFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.BusinessGoalFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BusinessGoalPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.BusinessGoalFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BusinessGoalPayload>
+          }
+          findFirst: {
+            args: Prisma.BusinessGoalFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BusinessGoalPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.BusinessGoalFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BusinessGoalPayload>
+          }
+          findMany: {
+            args: Prisma.BusinessGoalFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BusinessGoalPayload>[]
+          }
+          create: {
+            args: Prisma.BusinessGoalCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BusinessGoalPayload>
+          }
+          createMany: {
+            args: Prisma.BusinessGoalCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.BusinessGoalCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BusinessGoalPayload>[]
+          }
+          delete: {
+            args: Prisma.BusinessGoalDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BusinessGoalPayload>
+          }
+          update: {
+            args: Prisma.BusinessGoalUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BusinessGoalPayload>
+          }
+          deleteMany: {
+            args: Prisma.BusinessGoalDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.BusinessGoalUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.BusinessGoalUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BusinessGoalPayload>[]
+          }
+          upsert: {
+            args: Prisma.BusinessGoalUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BusinessGoalPayload>
+          }
+          aggregate: {
+            args: Prisma.BusinessGoalAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateBusinessGoal>
+          }
+          groupBy: {
+            args: Prisma.BusinessGoalGroupByArgs<ExtArgs>
+            result: $Utils.Optional<BusinessGoalGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.BusinessGoalCountArgs<ExtArgs>
+            result: $Utils.Optional<BusinessGoalCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -3320,6 +3410,7 @@ export namespace Prisma {
     stockBatchConsumption?: StockBatchConsumptionOmit
     event?: EventOmit
     invoice?: InvoiceOmit
+    businessGoal?: BusinessGoalOmit
   }
 
   /* Types for Logging */
@@ -3422,6 +3513,7 @@ export namespace Prisma {
     stockBatchConsumptions: number
     events: number
     ivoices: number
+    businessGoals: number
   }
 
   export type CompanyCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -3447,6 +3539,7 @@ export namespace Prisma {
     stockBatchConsumptions?: boolean | CompanyCountOutputTypeCountStockBatchConsumptionsArgs
     events?: boolean | CompanyCountOutputTypeCountEventsArgs
     ivoices?: boolean | CompanyCountOutputTypeCountIvoicesArgs
+    businessGoals?: boolean | CompanyCountOutputTypeCountBusinessGoalsArgs
   }
 
   // Custom InputTypes
@@ -3614,6 +3707,13 @@ export namespace Prisma {
     where?: InvoiceWhereInput
   }
 
+  /**
+   * CompanyCountOutputType without action
+   */
+  export type CompanyCountOutputTypeCountBusinessGoalsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: BusinessGoalWhereInput
+  }
+
 
   /**
    * Count Type UserCountOutputType
@@ -3694,6 +3794,7 @@ export namespace Prisma {
     transfersIn: number
     stockBatches: number
     events: number
+    businessGoals: number
   }
 
   export type CantinaCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -3704,6 +3805,7 @@ export namespace Prisma {
     transfersIn?: boolean | CantinaCountOutputTypeCountTransfersInArgs
     stockBatches?: boolean | CantinaCountOutputTypeCountStockBatchesArgs
     events?: boolean | CantinaCountOutputTypeCountEventsArgs
+    businessGoals?: boolean | CantinaCountOutputTypeCountBusinessGoalsArgs
   }
 
   // Custom InputTypes
@@ -3764,6 +3866,13 @@ export namespace Prisma {
    */
   export type CantinaCountOutputTypeCountEventsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: EventWhereInput
+  }
+
+  /**
+   * CantinaCountOutputType without action
+   */
+  export type CantinaCountOutputTypeCountBusinessGoalsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: BusinessGoalWhereInput
   }
 
 
@@ -4402,6 +4511,7 @@ export namespace Prisma {
     stockBatchConsumptions?: boolean | Company$stockBatchConsumptionsArgs<ExtArgs>
     events?: boolean | Company$eventsArgs<ExtArgs>
     ivoices?: boolean | Company$ivoicesArgs<ExtArgs>
+    businessGoals?: boolean | Company$businessGoalsArgs<ExtArgs>
     _count?: boolean | CompanyCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["company"]>
 
@@ -4480,6 +4590,7 @@ export namespace Prisma {
     stockBatchConsumptions?: boolean | Company$stockBatchConsumptionsArgs<ExtArgs>
     events?: boolean | Company$eventsArgs<ExtArgs>
     ivoices?: boolean | Company$ivoicesArgs<ExtArgs>
+    businessGoals?: boolean | Company$businessGoalsArgs<ExtArgs>
     _count?: boolean | CompanyCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type CompanyIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
@@ -4510,6 +4621,7 @@ export namespace Prisma {
       stockBatchConsumptions: Prisma.$StockBatchConsumptionPayload<ExtArgs>[]
       events: Prisma.$EventPayload<ExtArgs>[]
       ivoices: Prisma.$InvoicePayload<ExtArgs>[]
+      businessGoals: Prisma.$BusinessGoalPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -4942,6 +5054,7 @@ export namespace Prisma {
     stockBatchConsumptions<T extends Company$stockBatchConsumptionsArgs<ExtArgs> = {}>(args?: Subset<T, Company$stockBatchConsumptionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$StockBatchConsumptionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     events<T extends Company$eventsArgs<ExtArgs> = {}>(args?: Subset<T, Company$eventsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     ivoices<T extends Company$ivoicesArgs<ExtArgs> = {}>(args?: Subset<T, Company$ivoicesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$InvoicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    businessGoals<T extends Company$businessGoalsArgs<ExtArgs> = {}>(args?: Subset<T, Company$businessGoalsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BusinessGoalPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -5903,6 +6016,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: InvoiceScalarFieldEnum | InvoiceScalarFieldEnum[]
+  }
+
+  /**
+   * Company.businessGoals
+   */
+  export type Company$businessGoalsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BusinessGoal
+     */
+    select?: BusinessGoalSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BusinessGoal
+     */
+    omit?: BusinessGoalOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BusinessGoalInclude<ExtArgs> | null
+    where?: BusinessGoalWhereInput
+    orderBy?: BusinessGoalOrderByWithRelationInput | BusinessGoalOrderByWithRelationInput[]
+    cursor?: BusinessGoalWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: BusinessGoalScalarFieldEnum | BusinessGoalScalarFieldEnum[]
   }
 
   /**
@@ -7489,6 +7626,7 @@ export namespace Prisma {
     transfersIn?: boolean | Cantina$transfersInArgs<ExtArgs>
     stockBatches?: boolean | Cantina$stockBatchesArgs<ExtArgs>
     events?: boolean | Cantina$eventsArgs<ExtArgs>
+    businessGoals?: boolean | Cantina$businessGoalsArgs<ExtArgs>
     _count?: boolean | CantinaCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["cantina"]>
 
@@ -7547,6 +7685,7 @@ export namespace Prisma {
     transfersIn?: boolean | Cantina$transfersInArgs<ExtArgs>
     stockBatches?: boolean | Cantina$stockBatchesArgs<ExtArgs>
     events?: boolean | Cantina$eventsArgs<ExtArgs>
+    businessGoals?: boolean | Cantina$businessGoalsArgs<ExtArgs>
     _count?: boolean | CantinaCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type CantinaIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -7568,6 +7707,7 @@ export namespace Prisma {
       transfersIn: Prisma.$StockTransferPayload<ExtArgs>[]
       stockBatches: Prisma.$StockBatchPayload<ExtArgs>[]
       events: Prisma.$EventPayload<ExtArgs>[]
+      businessGoals: Prisma.$BusinessGoalPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -7984,6 +8124,7 @@ export namespace Prisma {
     transfersIn<T extends Cantina$transfersInArgs<ExtArgs> = {}>(args?: Subset<T, Cantina$transfersInArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$StockTransferPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     stockBatches<T extends Cantina$stockBatchesArgs<ExtArgs> = {}>(args?: Subset<T, Cantina$stockBatchesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$StockBatchPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     events<T extends Cantina$eventsArgs<ExtArgs> = {}>(args?: Subset<T, Cantina$eventsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    businessGoals<T extends Cantina$businessGoalsArgs<ExtArgs> = {}>(args?: Subset<T, Cantina$businessGoalsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BusinessGoalPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -8609,6 +8750,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: EventScalarFieldEnum | EventScalarFieldEnum[]
+  }
+
+  /**
+   * Cantina.businessGoals
+   */
+  export type Cantina$businessGoalsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BusinessGoal
+     */
+    select?: BusinessGoalSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BusinessGoal
+     */
+    omit?: BusinessGoalOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BusinessGoalInclude<ExtArgs> | null
+    where?: BusinessGoalWhereInput
+    orderBy?: BusinessGoalOrderByWithRelationInput | BusinessGoalOrderByWithRelationInput[]
+    cursor?: BusinessGoalWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: BusinessGoalScalarFieldEnum | BusinessGoalScalarFieldEnum[]
   }
 
   /**
@@ -36431,6 +36596,1197 @@ export namespace Prisma {
 
 
   /**
+   * Model BusinessGoal
+   */
+
+  export type AggregateBusinessGoal = {
+    _count: BusinessGoalCountAggregateOutputType | null
+    _avg: BusinessGoalAvgAggregateOutputType | null
+    _sum: BusinessGoalSumAggregateOutputType | null
+    _min: BusinessGoalMinAggregateOutputType | null
+    _max: BusinessGoalMaxAggregateOutputType | null
+  }
+
+  export type BusinessGoalAvgAggregateOutputType = {
+    year: number | null
+    month: number | null
+    value: Decimal | null
+  }
+
+  export type BusinessGoalSumAggregateOutputType = {
+    year: number | null
+    month: number | null
+    value: Decimal | null
+  }
+
+  export type BusinessGoalMinAggregateOutputType = {
+    id: string | null
+    companyId: string | null
+    cantinaId: string | null
+    metric: string | null
+    type: string | null
+    year: number | null
+    scope: string | null
+    month: number | null
+    value: Decimal | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type BusinessGoalMaxAggregateOutputType = {
+    id: string | null
+    companyId: string | null
+    cantinaId: string | null
+    metric: string | null
+    type: string | null
+    year: number | null
+    scope: string | null
+    month: number | null
+    value: Decimal | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type BusinessGoalCountAggregateOutputType = {
+    id: number
+    companyId: number
+    cantinaId: number
+    metric: number
+    type: number
+    year: number
+    scope: number
+    month: number
+    value: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type BusinessGoalAvgAggregateInputType = {
+    year?: true
+    month?: true
+    value?: true
+  }
+
+  export type BusinessGoalSumAggregateInputType = {
+    year?: true
+    month?: true
+    value?: true
+  }
+
+  export type BusinessGoalMinAggregateInputType = {
+    id?: true
+    companyId?: true
+    cantinaId?: true
+    metric?: true
+    type?: true
+    year?: true
+    scope?: true
+    month?: true
+    value?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type BusinessGoalMaxAggregateInputType = {
+    id?: true
+    companyId?: true
+    cantinaId?: true
+    metric?: true
+    type?: true
+    year?: true
+    scope?: true
+    month?: true
+    value?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type BusinessGoalCountAggregateInputType = {
+    id?: true
+    companyId?: true
+    cantinaId?: true
+    metric?: true
+    type?: true
+    year?: true
+    scope?: true
+    month?: true
+    value?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type BusinessGoalAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which BusinessGoal to aggregate.
+     */
+    where?: BusinessGoalWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of BusinessGoals to fetch.
+     */
+    orderBy?: BusinessGoalOrderByWithRelationInput | BusinessGoalOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: BusinessGoalWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` BusinessGoals from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` BusinessGoals.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned BusinessGoals
+    **/
+    _count?: true | BusinessGoalCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: BusinessGoalAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: BusinessGoalSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: BusinessGoalMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: BusinessGoalMaxAggregateInputType
+  }
+
+  export type GetBusinessGoalAggregateType<T extends BusinessGoalAggregateArgs> = {
+        [P in keyof T & keyof AggregateBusinessGoal]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateBusinessGoal[P]>
+      : GetScalarType<T[P], AggregateBusinessGoal[P]>
+  }
+
+
+
+
+  export type BusinessGoalGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: BusinessGoalWhereInput
+    orderBy?: BusinessGoalOrderByWithAggregationInput | BusinessGoalOrderByWithAggregationInput[]
+    by: BusinessGoalScalarFieldEnum[] | BusinessGoalScalarFieldEnum
+    having?: BusinessGoalScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: BusinessGoalCountAggregateInputType | true
+    _avg?: BusinessGoalAvgAggregateInputType
+    _sum?: BusinessGoalSumAggregateInputType
+    _min?: BusinessGoalMinAggregateInputType
+    _max?: BusinessGoalMaxAggregateInputType
+  }
+
+  export type BusinessGoalGroupByOutputType = {
+    id: string
+    companyId: string
+    cantinaId: string
+    metric: string
+    type: string
+    year: number
+    scope: string | null
+    month: number | null
+    value: Decimal
+    createdAt: Date
+    updatedAt: Date
+    _count: BusinessGoalCountAggregateOutputType | null
+    _avg: BusinessGoalAvgAggregateOutputType | null
+    _sum: BusinessGoalSumAggregateOutputType | null
+    _min: BusinessGoalMinAggregateOutputType | null
+    _max: BusinessGoalMaxAggregateOutputType | null
+  }
+
+  type GetBusinessGoalGroupByPayload<T extends BusinessGoalGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<BusinessGoalGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof BusinessGoalGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], BusinessGoalGroupByOutputType[P]>
+            : GetScalarType<T[P], BusinessGoalGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type BusinessGoalSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    companyId?: boolean
+    cantinaId?: boolean
+    metric?: boolean
+    type?: boolean
+    year?: boolean
+    scope?: boolean
+    month?: boolean
+    value?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+    cantina?: boolean | CantinaDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["businessGoal"]>
+
+  export type BusinessGoalSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    companyId?: boolean
+    cantinaId?: boolean
+    metric?: boolean
+    type?: boolean
+    year?: boolean
+    scope?: boolean
+    month?: boolean
+    value?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+    cantina?: boolean | CantinaDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["businessGoal"]>
+
+  export type BusinessGoalSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    companyId?: boolean
+    cantinaId?: boolean
+    metric?: boolean
+    type?: boolean
+    year?: boolean
+    scope?: boolean
+    month?: boolean
+    value?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+    cantina?: boolean | CantinaDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["businessGoal"]>
+
+  export type BusinessGoalSelectScalar = {
+    id?: boolean
+    companyId?: boolean
+    cantinaId?: boolean
+    metric?: boolean
+    type?: boolean
+    year?: boolean
+    scope?: boolean
+    month?: boolean
+    value?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type BusinessGoalOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "companyId" | "cantinaId" | "metric" | "type" | "year" | "scope" | "month" | "value" | "createdAt" | "updatedAt", ExtArgs["result"]["businessGoal"]>
+  export type BusinessGoalInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+    cantina?: boolean | CantinaDefaultArgs<ExtArgs>
+  }
+  export type BusinessGoalIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+    cantina?: boolean | CantinaDefaultArgs<ExtArgs>
+  }
+  export type BusinessGoalIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+    cantina?: boolean | CantinaDefaultArgs<ExtArgs>
+  }
+
+  export type $BusinessGoalPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "BusinessGoal"
+    objects: {
+      company: Prisma.$CompanyPayload<ExtArgs>
+      cantina: Prisma.$CantinaPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      companyId: string
+      cantinaId: string
+      metric: string
+      type: string
+      year: number
+      scope: string | null
+      month: number | null
+      value: Prisma.Decimal
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["businessGoal"]>
+    composites: {}
+  }
+
+  type BusinessGoalGetPayload<S extends boolean | null | undefined | BusinessGoalDefaultArgs> = $Result.GetResult<Prisma.$BusinessGoalPayload, S>
+
+  type BusinessGoalCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<BusinessGoalFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: BusinessGoalCountAggregateInputType | true
+    }
+
+  export interface BusinessGoalDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['BusinessGoal'], meta: { name: 'BusinessGoal' } }
+    /**
+     * Find zero or one BusinessGoal that matches the filter.
+     * @param {BusinessGoalFindUniqueArgs} args - Arguments to find a BusinessGoal
+     * @example
+     * // Get one BusinessGoal
+     * const businessGoal = await prisma.businessGoal.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends BusinessGoalFindUniqueArgs>(args: SelectSubset<T, BusinessGoalFindUniqueArgs<ExtArgs>>): Prisma__BusinessGoalClient<$Result.GetResult<Prisma.$BusinessGoalPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one BusinessGoal that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {BusinessGoalFindUniqueOrThrowArgs} args - Arguments to find a BusinessGoal
+     * @example
+     * // Get one BusinessGoal
+     * const businessGoal = await prisma.businessGoal.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends BusinessGoalFindUniqueOrThrowArgs>(args: SelectSubset<T, BusinessGoalFindUniqueOrThrowArgs<ExtArgs>>): Prisma__BusinessGoalClient<$Result.GetResult<Prisma.$BusinessGoalPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first BusinessGoal that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BusinessGoalFindFirstArgs} args - Arguments to find a BusinessGoal
+     * @example
+     * // Get one BusinessGoal
+     * const businessGoal = await prisma.businessGoal.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends BusinessGoalFindFirstArgs>(args?: SelectSubset<T, BusinessGoalFindFirstArgs<ExtArgs>>): Prisma__BusinessGoalClient<$Result.GetResult<Prisma.$BusinessGoalPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first BusinessGoal that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BusinessGoalFindFirstOrThrowArgs} args - Arguments to find a BusinessGoal
+     * @example
+     * // Get one BusinessGoal
+     * const businessGoal = await prisma.businessGoal.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends BusinessGoalFindFirstOrThrowArgs>(args?: SelectSubset<T, BusinessGoalFindFirstOrThrowArgs<ExtArgs>>): Prisma__BusinessGoalClient<$Result.GetResult<Prisma.$BusinessGoalPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more BusinessGoals that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BusinessGoalFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all BusinessGoals
+     * const businessGoals = await prisma.businessGoal.findMany()
+     * 
+     * // Get first 10 BusinessGoals
+     * const businessGoals = await prisma.businessGoal.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const businessGoalWithIdOnly = await prisma.businessGoal.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends BusinessGoalFindManyArgs>(args?: SelectSubset<T, BusinessGoalFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BusinessGoalPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a BusinessGoal.
+     * @param {BusinessGoalCreateArgs} args - Arguments to create a BusinessGoal.
+     * @example
+     * // Create one BusinessGoal
+     * const BusinessGoal = await prisma.businessGoal.create({
+     *   data: {
+     *     // ... data to create a BusinessGoal
+     *   }
+     * })
+     * 
+     */
+    create<T extends BusinessGoalCreateArgs>(args: SelectSubset<T, BusinessGoalCreateArgs<ExtArgs>>): Prisma__BusinessGoalClient<$Result.GetResult<Prisma.$BusinessGoalPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many BusinessGoals.
+     * @param {BusinessGoalCreateManyArgs} args - Arguments to create many BusinessGoals.
+     * @example
+     * // Create many BusinessGoals
+     * const businessGoal = await prisma.businessGoal.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends BusinessGoalCreateManyArgs>(args?: SelectSubset<T, BusinessGoalCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many BusinessGoals and returns the data saved in the database.
+     * @param {BusinessGoalCreateManyAndReturnArgs} args - Arguments to create many BusinessGoals.
+     * @example
+     * // Create many BusinessGoals
+     * const businessGoal = await prisma.businessGoal.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many BusinessGoals and only return the `id`
+     * const businessGoalWithIdOnly = await prisma.businessGoal.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends BusinessGoalCreateManyAndReturnArgs>(args?: SelectSubset<T, BusinessGoalCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BusinessGoalPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a BusinessGoal.
+     * @param {BusinessGoalDeleteArgs} args - Arguments to delete one BusinessGoal.
+     * @example
+     * // Delete one BusinessGoal
+     * const BusinessGoal = await prisma.businessGoal.delete({
+     *   where: {
+     *     // ... filter to delete one BusinessGoal
+     *   }
+     * })
+     * 
+     */
+    delete<T extends BusinessGoalDeleteArgs>(args: SelectSubset<T, BusinessGoalDeleteArgs<ExtArgs>>): Prisma__BusinessGoalClient<$Result.GetResult<Prisma.$BusinessGoalPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one BusinessGoal.
+     * @param {BusinessGoalUpdateArgs} args - Arguments to update one BusinessGoal.
+     * @example
+     * // Update one BusinessGoal
+     * const businessGoal = await prisma.businessGoal.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends BusinessGoalUpdateArgs>(args: SelectSubset<T, BusinessGoalUpdateArgs<ExtArgs>>): Prisma__BusinessGoalClient<$Result.GetResult<Prisma.$BusinessGoalPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more BusinessGoals.
+     * @param {BusinessGoalDeleteManyArgs} args - Arguments to filter BusinessGoals to delete.
+     * @example
+     * // Delete a few BusinessGoals
+     * const { count } = await prisma.businessGoal.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends BusinessGoalDeleteManyArgs>(args?: SelectSubset<T, BusinessGoalDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more BusinessGoals.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BusinessGoalUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many BusinessGoals
+     * const businessGoal = await prisma.businessGoal.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends BusinessGoalUpdateManyArgs>(args: SelectSubset<T, BusinessGoalUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more BusinessGoals and returns the data updated in the database.
+     * @param {BusinessGoalUpdateManyAndReturnArgs} args - Arguments to update many BusinessGoals.
+     * @example
+     * // Update many BusinessGoals
+     * const businessGoal = await prisma.businessGoal.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more BusinessGoals and only return the `id`
+     * const businessGoalWithIdOnly = await prisma.businessGoal.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends BusinessGoalUpdateManyAndReturnArgs>(args: SelectSubset<T, BusinessGoalUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BusinessGoalPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one BusinessGoal.
+     * @param {BusinessGoalUpsertArgs} args - Arguments to update or create a BusinessGoal.
+     * @example
+     * // Update or create a BusinessGoal
+     * const businessGoal = await prisma.businessGoal.upsert({
+     *   create: {
+     *     // ... data to create a BusinessGoal
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the BusinessGoal we want to update
+     *   }
+     * })
+     */
+    upsert<T extends BusinessGoalUpsertArgs>(args: SelectSubset<T, BusinessGoalUpsertArgs<ExtArgs>>): Prisma__BusinessGoalClient<$Result.GetResult<Prisma.$BusinessGoalPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of BusinessGoals.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BusinessGoalCountArgs} args - Arguments to filter BusinessGoals to count.
+     * @example
+     * // Count the number of BusinessGoals
+     * const count = await prisma.businessGoal.count({
+     *   where: {
+     *     // ... the filter for the BusinessGoals we want to count
+     *   }
+     * })
+    **/
+    count<T extends BusinessGoalCountArgs>(
+      args?: Subset<T, BusinessGoalCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], BusinessGoalCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a BusinessGoal.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BusinessGoalAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends BusinessGoalAggregateArgs>(args: Subset<T, BusinessGoalAggregateArgs>): Prisma.PrismaPromise<GetBusinessGoalAggregateType<T>>
+
+    /**
+     * Group by BusinessGoal.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BusinessGoalGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends BusinessGoalGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: BusinessGoalGroupByArgs['orderBy'] }
+        : { orderBy?: BusinessGoalGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, BusinessGoalGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetBusinessGoalGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the BusinessGoal model
+   */
+  readonly fields: BusinessGoalFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for BusinessGoal.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__BusinessGoalClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    company<T extends CompanyDefaultArgs<ExtArgs> = {}>(args?: Subset<T, CompanyDefaultArgs<ExtArgs>>): Prisma__CompanyClient<$Result.GetResult<Prisma.$CompanyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    cantina<T extends CantinaDefaultArgs<ExtArgs> = {}>(args?: Subset<T, CantinaDefaultArgs<ExtArgs>>): Prisma__CantinaClient<$Result.GetResult<Prisma.$CantinaPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the BusinessGoal model
+   */
+  interface BusinessGoalFieldRefs {
+    readonly id: FieldRef<"BusinessGoal", 'String'>
+    readonly companyId: FieldRef<"BusinessGoal", 'String'>
+    readonly cantinaId: FieldRef<"BusinessGoal", 'String'>
+    readonly metric: FieldRef<"BusinessGoal", 'String'>
+    readonly type: FieldRef<"BusinessGoal", 'String'>
+    readonly year: FieldRef<"BusinessGoal", 'Int'>
+    readonly scope: FieldRef<"BusinessGoal", 'String'>
+    readonly month: FieldRef<"BusinessGoal", 'Int'>
+    readonly value: FieldRef<"BusinessGoal", 'Decimal'>
+    readonly createdAt: FieldRef<"BusinessGoal", 'DateTime'>
+    readonly updatedAt: FieldRef<"BusinessGoal", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * BusinessGoal findUnique
+   */
+  export type BusinessGoalFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BusinessGoal
+     */
+    select?: BusinessGoalSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BusinessGoal
+     */
+    omit?: BusinessGoalOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BusinessGoalInclude<ExtArgs> | null
+    /**
+     * Filter, which BusinessGoal to fetch.
+     */
+    where: BusinessGoalWhereUniqueInput
+  }
+
+  /**
+   * BusinessGoal findUniqueOrThrow
+   */
+  export type BusinessGoalFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BusinessGoal
+     */
+    select?: BusinessGoalSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BusinessGoal
+     */
+    omit?: BusinessGoalOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BusinessGoalInclude<ExtArgs> | null
+    /**
+     * Filter, which BusinessGoal to fetch.
+     */
+    where: BusinessGoalWhereUniqueInput
+  }
+
+  /**
+   * BusinessGoal findFirst
+   */
+  export type BusinessGoalFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BusinessGoal
+     */
+    select?: BusinessGoalSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BusinessGoal
+     */
+    omit?: BusinessGoalOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BusinessGoalInclude<ExtArgs> | null
+    /**
+     * Filter, which BusinessGoal to fetch.
+     */
+    where?: BusinessGoalWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of BusinessGoals to fetch.
+     */
+    orderBy?: BusinessGoalOrderByWithRelationInput | BusinessGoalOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for BusinessGoals.
+     */
+    cursor?: BusinessGoalWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` BusinessGoals from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` BusinessGoals.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of BusinessGoals.
+     */
+    distinct?: BusinessGoalScalarFieldEnum | BusinessGoalScalarFieldEnum[]
+  }
+
+  /**
+   * BusinessGoal findFirstOrThrow
+   */
+  export type BusinessGoalFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BusinessGoal
+     */
+    select?: BusinessGoalSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BusinessGoal
+     */
+    omit?: BusinessGoalOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BusinessGoalInclude<ExtArgs> | null
+    /**
+     * Filter, which BusinessGoal to fetch.
+     */
+    where?: BusinessGoalWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of BusinessGoals to fetch.
+     */
+    orderBy?: BusinessGoalOrderByWithRelationInput | BusinessGoalOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for BusinessGoals.
+     */
+    cursor?: BusinessGoalWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` BusinessGoals from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` BusinessGoals.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of BusinessGoals.
+     */
+    distinct?: BusinessGoalScalarFieldEnum | BusinessGoalScalarFieldEnum[]
+  }
+
+  /**
+   * BusinessGoal findMany
+   */
+  export type BusinessGoalFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BusinessGoal
+     */
+    select?: BusinessGoalSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BusinessGoal
+     */
+    omit?: BusinessGoalOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BusinessGoalInclude<ExtArgs> | null
+    /**
+     * Filter, which BusinessGoals to fetch.
+     */
+    where?: BusinessGoalWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of BusinessGoals to fetch.
+     */
+    orderBy?: BusinessGoalOrderByWithRelationInput | BusinessGoalOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing BusinessGoals.
+     */
+    cursor?: BusinessGoalWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` BusinessGoals from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` BusinessGoals.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of BusinessGoals.
+     */
+    distinct?: BusinessGoalScalarFieldEnum | BusinessGoalScalarFieldEnum[]
+  }
+
+  /**
+   * BusinessGoal create
+   */
+  export type BusinessGoalCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BusinessGoal
+     */
+    select?: BusinessGoalSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BusinessGoal
+     */
+    omit?: BusinessGoalOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BusinessGoalInclude<ExtArgs> | null
+    /**
+     * The data needed to create a BusinessGoal.
+     */
+    data: XOR<BusinessGoalCreateInput, BusinessGoalUncheckedCreateInput>
+  }
+
+  /**
+   * BusinessGoal createMany
+   */
+  export type BusinessGoalCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many BusinessGoals.
+     */
+    data: BusinessGoalCreateManyInput | BusinessGoalCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * BusinessGoal createManyAndReturn
+   */
+  export type BusinessGoalCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BusinessGoal
+     */
+    select?: BusinessGoalSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the BusinessGoal
+     */
+    omit?: BusinessGoalOmit<ExtArgs> | null
+    /**
+     * The data used to create many BusinessGoals.
+     */
+    data: BusinessGoalCreateManyInput | BusinessGoalCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BusinessGoalIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * BusinessGoal update
+   */
+  export type BusinessGoalUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BusinessGoal
+     */
+    select?: BusinessGoalSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BusinessGoal
+     */
+    omit?: BusinessGoalOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BusinessGoalInclude<ExtArgs> | null
+    /**
+     * The data needed to update a BusinessGoal.
+     */
+    data: XOR<BusinessGoalUpdateInput, BusinessGoalUncheckedUpdateInput>
+    /**
+     * Choose, which BusinessGoal to update.
+     */
+    where: BusinessGoalWhereUniqueInput
+  }
+
+  /**
+   * BusinessGoal updateMany
+   */
+  export type BusinessGoalUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update BusinessGoals.
+     */
+    data: XOR<BusinessGoalUpdateManyMutationInput, BusinessGoalUncheckedUpdateManyInput>
+    /**
+     * Filter which BusinessGoals to update
+     */
+    where?: BusinessGoalWhereInput
+    /**
+     * Limit how many BusinessGoals to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * BusinessGoal updateManyAndReturn
+   */
+  export type BusinessGoalUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BusinessGoal
+     */
+    select?: BusinessGoalSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the BusinessGoal
+     */
+    omit?: BusinessGoalOmit<ExtArgs> | null
+    /**
+     * The data used to update BusinessGoals.
+     */
+    data: XOR<BusinessGoalUpdateManyMutationInput, BusinessGoalUncheckedUpdateManyInput>
+    /**
+     * Filter which BusinessGoals to update
+     */
+    where?: BusinessGoalWhereInput
+    /**
+     * Limit how many BusinessGoals to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BusinessGoalIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * BusinessGoal upsert
+   */
+  export type BusinessGoalUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BusinessGoal
+     */
+    select?: BusinessGoalSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BusinessGoal
+     */
+    omit?: BusinessGoalOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BusinessGoalInclude<ExtArgs> | null
+    /**
+     * The filter to search for the BusinessGoal to update in case it exists.
+     */
+    where: BusinessGoalWhereUniqueInput
+    /**
+     * In case the BusinessGoal found by the `where` argument doesn't exist, create a new BusinessGoal with this data.
+     */
+    create: XOR<BusinessGoalCreateInput, BusinessGoalUncheckedCreateInput>
+    /**
+     * In case the BusinessGoal was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<BusinessGoalUpdateInput, BusinessGoalUncheckedUpdateInput>
+  }
+
+  /**
+   * BusinessGoal delete
+   */
+  export type BusinessGoalDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BusinessGoal
+     */
+    select?: BusinessGoalSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BusinessGoal
+     */
+    omit?: BusinessGoalOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BusinessGoalInclude<ExtArgs> | null
+    /**
+     * Filter which BusinessGoal to delete.
+     */
+    where: BusinessGoalWhereUniqueInput
+  }
+
+  /**
+   * BusinessGoal deleteMany
+   */
+  export type BusinessGoalDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which BusinessGoals to delete
+     */
+    where?: BusinessGoalWhereInput
+    /**
+     * Limit how many BusinessGoals to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * BusinessGoal without action
+   */
+  export type BusinessGoalDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BusinessGoal
+     */
+    select?: BusinessGoalSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BusinessGoal
+     */
+    omit?: BusinessGoalOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BusinessGoalInclude<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -36877,6 +38233,23 @@ export namespace Prisma {
   export type InvoiceScalarFieldEnum = (typeof InvoiceScalarFieldEnum)[keyof typeof InvoiceScalarFieldEnum]
 
 
+  export const BusinessGoalScalarFieldEnum: {
+    id: 'id',
+    companyId: 'companyId',
+    cantinaId: 'cantinaId',
+    metric: 'metric',
+    type: 'type',
+    year: 'year',
+    scope: 'scope',
+    month: 'month',
+    value: 'value',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type BusinessGoalScalarFieldEnum = (typeof BusinessGoalScalarFieldEnum)[keyof typeof BusinessGoalScalarFieldEnum]
+
+
   export const SortOrder: {
     asc: 'asc',
     desc: 'desc'
@@ -37278,6 +38651,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionListRelationFilter
     events?: EventListRelationFilter
     ivoices?: InvoiceListRelationFilter
+    businessGoals?: BusinessGoalListRelationFilter
   }
 
   export type CompanyOrderByWithRelationInput = {
@@ -37317,6 +38691,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionOrderByRelationAggregateInput
     events?: EventOrderByRelationAggregateInput
     ivoices?: InvoiceOrderByRelationAggregateInput
+    businessGoals?: BusinessGoalOrderByRelationAggregateInput
   }
 
   export type CompanyWhereUniqueInput = Prisma.AtLeast<{
@@ -37359,6 +38734,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionListRelationFilter
     events?: EventListRelationFilter
     ivoices?: InvoiceListRelationFilter
+    businessGoals?: BusinessGoalListRelationFilter
   }, "id" | "slug">
 
   export type CompanyOrderByWithAggregationInput = {
@@ -37528,6 +38904,7 @@ export namespace Prisma {
     transfersIn?: StockTransferListRelationFilter
     stockBatches?: StockBatchListRelationFilter
     events?: EventListRelationFilter
+    businessGoals?: BusinessGoalListRelationFilter
   }
 
   export type CantinaOrderByWithRelationInput = {
@@ -37551,6 +38928,7 @@ export namespace Prisma {
     transfersIn?: StockTransferOrderByRelationAggregateInput
     stockBatches?: StockBatchOrderByRelationAggregateInput
     events?: EventOrderByRelationAggregateInput
+    businessGoals?: BusinessGoalOrderByRelationAggregateInput
   }
 
   export type CantinaWhereUniqueInput = Prisma.AtLeast<{
@@ -37578,6 +38956,7 @@ export namespace Prisma {
     transfersIn?: StockTransferListRelationFilter
     stockBatches?: StockBatchListRelationFilter
     events?: EventListRelationFilter
+    businessGoals?: BusinessGoalListRelationFilter
   }, "id" | "companyId_code">
 
   export type CantinaOrderByWithAggregationInput = {
@@ -39697,6 +41076,97 @@ export namespace Prisma {
     createdAt?: DateTimeWithAggregatesFilter<"Invoice"> | Date | string
   }
 
+  export type BusinessGoalWhereInput = {
+    AND?: BusinessGoalWhereInput | BusinessGoalWhereInput[]
+    OR?: BusinessGoalWhereInput[]
+    NOT?: BusinessGoalWhereInput | BusinessGoalWhereInput[]
+    id?: StringFilter<"BusinessGoal"> | string
+    companyId?: StringFilter<"BusinessGoal"> | string
+    cantinaId?: StringFilter<"BusinessGoal"> | string
+    metric?: StringFilter<"BusinessGoal"> | string
+    type?: StringFilter<"BusinessGoal"> | string
+    year?: IntFilter<"BusinessGoal"> | number
+    scope?: StringNullableFilter<"BusinessGoal"> | string | null
+    month?: IntNullableFilter<"BusinessGoal"> | number | null
+    value?: DecimalFilter<"BusinessGoal"> | Decimal | DecimalJsLike | number | string
+    createdAt?: DateTimeFilter<"BusinessGoal"> | Date | string
+    updatedAt?: DateTimeFilter<"BusinessGoal"> | Date | string
+    company?: XOR<CompanyScalarRelationFilter, CompanyWhereInput>
+    cantina?: XOR<CantinaScalarRelationFilter, CantinaWhereInput>
+  }
+
+  export type BusinessGoalOrderByWithRelationInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    cantinaId?: SortOrder
+    metric?: SortOrder
+    type?: SortOrder
+    year?: SortOrder
+    scope?: SortOrderInput | SortOrder
+    month?: SortOrderInput | SortOrder
+    value?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    company?: CompanyOrderByWithRelationInput
+    cantina?: CantinaOrderByWithRelationInput
+  }
+
+  export type BusinessGoalWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    companyId_cantinaId_metric?: BusinessGoalCompanyIdCantinaIdMetricCompoundUniqueInput
+    AND?: BusinessGoalWhereInput | BusinessGoalWhereInput[]
+    OR?: BusinessGoalWhereInput[]
+    NOT?: BusinessGoalWhereInput | BusinessGoalWhereInput[]
+    companyId?: StringFilter<"BusinessGoal"> | string
+    cantinaId?: StringFilter<"BusinessGoal"> | string
+    metric?: StringFilter<"BusinessGoal"> | string
+    type?: StringFilter<"BusinessGoal"> | string
+    year?: IntFilter<"BusinessGoal"> | number
+    scope?: StringNullableFilter<"BusinessGoal"> | string | null
+    month?: IntNullableFilter<"BusinessGoal"> | number | null
+    value?: DecimalFilter<"BusinessGoal"> | Decimal | DecimalJsLike | number | string
+    createdAt?: DateTimeFilter<"BusinessGoal"> | Date | string
+    updatedAt?: DateTimeFilter<"BusinessGoal"> | Date | string
+    company?: XOR<CompanyScalarRelationFilter, CompanyWhereInput>
+    cantina?: XOR<CantinaScalarRelationFilter, CantinaWhereInput>
+  }, "id" | "companyId_cantinaId_metric">
+
+  export type BusinessGoalOrderByWithAggregationInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    cantinaId?: SortOrder
+    metric?: SortOrder
+    type?: SortOrder
+    year?: SortOrder
+    scope?: SortOrderInput | SortOrder
+    month?: SortOrderInput | SortOrder
+    value?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: BusinessGoalCountOrderByAggregateInput
+    _avg?: BusinessGoalAvgOrderByAggregateInput
+    _max?: BusinessGoalMaxOrderByAggregateInput
+    _min?: BusinessGoalMinOrderByAggregateInput
+    _sum?: BusinessGoalSumOrderByAggregateInput
+  }
+
+  export type BusinessGoalScalarWhereWithAggregatesInput = {
+    AND?: BusinessGoalScalarWhereWithAggregatesInput | BusinessGoalScalarWhereWithAggregatesInput[]
+    OR?: BusinessGoalScalarWhereWithAggregatesInput[]
+    NOT?: BusinessGoalScalarWhereWithAggregatesInput | BusinessGoalScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"BusinessGoal"> | string
+    companyId?: StringWithAggregatesFilter<"BusinessGoal"> | string
+    cantinaId?: StringWithAggregatesFilter<"BusinessGoal"> | string
+    metric?: StringWithAggregatesFilter<"BusinessGoal"> | string
+    type?: StringWithAggregatesFilter<"BusinessGoal"> | string
+    year?: IntWithAggregatesFilter<"BusinessGoal"> | number
+    scope?: StringNullableWithAggregatesFilter<"BusinessGoal"> | string | null
+    month?: IntNullableWithAggregatesFilter<"BusinessGoal"> | number | null
+    value?: DecimalWithAggregatesFilter<"BusinessGoal"> | Decimal | DecimalJsLike | number | string
+    createdAt?: DateTimeWithAggregatesFilter<"BusinessGoal"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"BusinessGoal"> | Date | string
+  }
+
   export type CompanyCreateInput = {
     id?: string
     name: string
@@ -39734,6 +41204,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionCreateNestedManyWithoutCompanyInput
     events?: EventCreateNestedManyWithoutCompanyInput
     ivoices?: InvoiceCreateNestedManyWithoutCompanyInput
+    businessGoals?: BusinessGoalCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateInput = {
@@ -39773,6 +41244,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionUncheckedCreateNestedManyWithoutCompanyInput
     events?: EventUncheckedCreateNestedManyWithoutCompanyInput
     ivoices?: InvoiceUncheckedCreateNestedManyWithoutCompanyInput
+    businessGoals?: BusinessGoalUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUpdateInput = {
@@ -39812,6 +41284,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionUpdateManyWithoutCompanyNestedInput
     events?: EventUpdateManyWithoutCompanyNestedInput
     ivoices?: InvoiceUpdateManyWithoutCompanyNestedInput
+    businessGoals?: BusinessGoalUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateInput = {
@@ -39851,6 +41324,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionUncheckedUpdateManyWithoutCompanyNestedInput
     events?: EventUncheckedUpdateManyWithoutCompanyNestedInput
     ivoices?: InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
+    businessGoals?: BusinessGoalUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyCreateManyInput = {
@@ -40040,6 +41514,7 @@ export namespace Prisma {
     transfersIn?: StockTransferCreateNestedManyWithoutDestinationInput
     stockBatches?: StockBatchCreateNestedManyWithoutCantinaInput
     events?: EventCreateNestedManyWithoutCantinaInput
+    businessGoals?: BusinessGoalCreateNestedManyWithoutCantinaInput
   }
 
   export type CantinaUncheckedCreateInput = {
@@ -40062,6 +41537,7 @@ export namespace Prisma {
     transfersIn?: StockTransferUncheckedCreateNestedManyWithoutDestinationInput
     stockBatches?: StockBatchUncheckedCreateNestedManyWithoutCantinaInput
     events?: EventUncheckedCreateNestedManyWithoutCantinaInput
+    businessGoals?: BusinessGoalUncheckedCreateNestedManyWithoutCantinaInput
   }
 
   export type CantinaUpdateInput = {
@@ -40084,6 +41560,7 @@ export namespace Prisma {
     transfersIn?: StockTransferUpdateManyWithoutDestinationNestedInput
     stockBatches?: StockBatchUpdateManyWithoutCantinaNestedInput
     events?: EventUpdateManyWithoutCantinaNestedInput
+    businessGoals?: BusinessGoalUpdateManyWithoutCantinaNestedInput
   }
 
   export type CantinaUncheckedUpdateInput = {
@@ -40106,6 +41583,7 @@ export namespace Prisma {
     transfersIn?: StockTransferUncheckedUpdateManyWithoutDestinationNestedInput
     stockBatches?: StockBatchUncheckedUpdateManyWithoutCantinaNestedInput
     events?: EventUncheckedUpdateManyWithoutCantinaNestedInput
+    businessGoals?: BusinessGoalUncheckedUpdateManyWithoutCantinaNestedInput
   }
 
   export type CantinaCreateManyInput = {
@@ -42344,6 +43822,102 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type BusinessGoalCreateInput = {
+    id?: string
+    metric: string
+    type: string
+    year: number
+    scope?: string | null
+    month?: number | null
+    value: Decimal | DecimalJsLike | number | string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    company: CompanyCreateNestedOneWithoutBusinessGoalsInput
+    cantina: CantinaCreateNestedOneWithoutBusinessGoalsInput
+  }
+
+  export type BusinessGoalUncheckedCreateInput = {
+    id?: string
+    companyId: string
+    cantinaId: string
+    metric: string
+    type: string
+    year: number
+    scope?: string | null
+    month?: number | null
+    value: Decimal | DecimalJsLike | number | string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type BusinessGoalUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    metric?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    year?: IntFieldUpdateOperationsInput | number
+    scope?: NullableStringFieldUpdateOperationsInput | string | null
+    month?: NullableIntFieldUpdateOperationsInput | number | null
+    value?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    company?: CompanyUpdateOneRequiredWithoutBusinessGoalsNestedInput
+    cantina?: CantinaUpdateOneRequiredWithoutBusinessGoalsNestedInput
+  }
+
+  export type BusinessGoalUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    cantinaId?: StringFieldUpdateOperationsInput | string
+    metric?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    year?: IntFieldUpdateOperationsInput | number
+    scope?: NullableStringFieldUpdateOperationsInput | string | null
+    month?: NullableIntFieldUpdateOperationsInput | number | null
+    value?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type BusinessGoalCreateManyInput = {
+    id?: string
+    companyId: string
+    cantinaId: string
+    metric: string
+    type: string
+    year: number
+    scope?: string | null
+    month?: number | null
+    value: Decimal | DecimalJsLike | number | string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type BusinessGoalUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    metric?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    year?: IntFieldUpdateOperationsInput | number
+    scope?: NullableStringFieldUpdateOperationsInput | string | null
+    month?: NullableIntFieldUpdateOperationsInput | number | null
+    value?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type BusinessGoalUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    cantinaId?: StringFieldUpdateOperationsInput | string
+    metric?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    year?: IntFieldUpdateOperationsInput | number
+    scope?: NullableStringFieldUpdateOperationsInput | string | null
+    month?: NullableIntFieldUpdateOperationsInput | number | null
+    value?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type StringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -42524,6 +44098,12 @@ export namespace Prisma {
     none?: InvoiceWhereInput
   }
 
+  export type BusinessGoalListRelationFilter = {
+    every?: BusinessGoalWhereInput
+    some?: BusinessGoalWhereInput
+    none?: BusinessGoalWhereInput
+  }
+
   export type SortOrderInput = {
     sort: SortOrder
     nulls?: NullsOrder
@@ -42614,6 +44194,10 @@ export namespace Prisma {
   }
 
   export type InvoiceOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type BusinessGoalOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -44511,6 +46095,93 @@ export namespace Prisma {
     totalAmount?: SortOrder
   }
 
+  export type IntNullableFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel> | null
+    in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntNullableFilter<$PrismaModel> | number | null
+  }
+
+  export type BusinessGoalCompanyIdCantinaIdMetricCompoundUniqueInput = {
+    companyId: string
+    cantinaId: string
+    metric: string
+  }
+
+  export type BusinessGoalCountOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    cantinaId?: SortOrder
+    metric?: SortOrder
+    type?: SortOrder
+    year?: SortOrder
+    scope?: SortOrder
+    month?: SortOrder
+    value?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type BusinessGoalAvgOrderByAggregateInput = {
+    year?: SortOrder
+    month?: SortOrder
+    value?: SortOrder
+  }
+
+  export type BusinessGoalMaxOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    cantinaId?: SortOrder
+    metric?: SortOrder
+    type?: SortOrder
+    year?: SortOrder
+    scope?: SortOrder
+    month?: SortOrder
+    value?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type BusinessGoalMinOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    cantinaId?: SortOrder
+    metric?: SortOrder
+    type?: SortOrder
+    year?: SortOrder
+    scope?: SortOrder
+    month?: SortOrder
+    value?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type BusinessGoalSumOrderByAggregateInput = {
+    year?: SortOrder
+    month?: SortOrder
+    value?: SortOrder
+  }
+
+  export type IntNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel> | null
+    in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntNullableWithAggregatesFilter<$PrismaModel> | number | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _avg?: NestedFloatNullableFilter<$PrismaModel>
+    _sum?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedIntNullableFilter<$PrismaModel>
+    _max?: NestedIntNullableFilter<$PrismaModel>
+  }
+
   export type UserCreateNestedManyWithoutCompanyInput = {
     create?: XOR<UserCreateWithoutCompanyInput, UserUncheckedCreateWithoutCompanyInput> | UserCreateWithoutCompanyInput[] | UserUncheckedCreateWithoutCompanyInput[]
     connectOrCreate?: UserCreateOrConnectWithoutCompanyInput | UserCreateOrConnectWithoutCompanyInput[]
@@ -44665,6 +46336,13 @@ export namespace Prisma {
     connect?: InvoiceWhereUniqueInput | InvoiceWhereUniqueInput[]
   }
 
+  export type BusinessGoalCreateNestedManyWithoutCompanyInput = {
+    create?: XOR<BusinessGoalCreateWithoutCompanyInput, BusinessGoalUncheckedCreateWithoutCompanyInput> | BusinessGoalCreateWithoutCompanyInput[] | BusinessGoalUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: BusinessGoalCreateOrConnectWithoutCompanyInput | BusinessGoalCreateOrConnectWithoutCompanyInput[]
+    createMany?: BusinessGoalCreateManyCompanyInputEnvelope
+    connect?: BusinessGoalWhereUniqueInput | BusinessGoalWhereUniqueInput[]
+  }
+
   export type UserUncheckedCreateNestedManyWithoutCompanyInput = {
     create?: XOR<UserCreateWithoutCompanyInput, UserUncheckedCreateWithoutCompanyInput> | UserCreateWithoutCompanyInput[] | UserUncheckedCreateWithoutCompanyInput[]
     connectOrCreate?: UserCreateOrConnectWithoutCompanyInput | UserCreateOrConnectWithoutCompanyInput[]
@@ -44817,6 +46495,13 @@ export namespace Prisma {
     connectOrCreate?: InvoiceCreateOrConnectWithoutCompanyInput | InvoiceCreateOrConnectWithoutCompanyInput[]
     createMany?: InvoiceCreateManyCompanyInputEnvelope
     connect?: InvoiceWhereUniqueInput | InvoiceWhereUniqueInput[]
+  }
+
+  export type BusinessGoalUncheckedCreateNestedManyWithoutCompanyInput = {
+    create?: XOR<BusinessGoalCreateWithoutCompanyInput, BusinessGoalUncheckedCreateWithoutCompanyInput> | BusinessGoalCreateWithoutCompanyInput[] | BusinessGoalUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: BusinessGoalCreateOrConnectWithoutCompanyInput | BusinessGoalCreateOrConnectWithoutCompanyInput[]
+    createMany?: BusinessGoalCreateManyCompanyInputEnvelope
+    connect?: BusinessGoalWhereUniqueInput | BusinessGoalWhereUniqueInput[]
   }
 
   export type StringFieldUpdateOperationsInput = {
@@ -45143,6 +46828,20 @@ export namespace Prisma {
     deleteMany?: InvoiceScalarWhereInput | InvoiceScalarWhereInput[]
   }
 
+  export type BusinessGoalUpdateManyWithoutCompanyNestedInput = {
+    create?: XOR<BusinessGoalCreateWithoutCompanyInput, BusinessGoalUncheckedCreateWithoutCompanyInput> | BusinessGoalCreateWithoutCompanyInput[] | BusinessGoalUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: BusinessGoalCreateOrConnectWithoutCompanyInput | BusinessGoalCreateOrConnectWithoutCompanyInput[]
+    upsert?: BusinessGoalUpsertWithWhereUniqueWithoutCompanyInput | BusinessGoalUpsertWithWhereUniqueWithoutCompanyInput[]
+    createMany?: BusinessGoalCreateManyCompanyInputEnvelope
+    set?: BusinessGoalWhereUniqueInput | BusinessGoalWhereUniqueInput[]
+    disconnect?: BusinessGoalWhereUniqueInput | BusinessGoalWhereUniqueInput[]
+    delete?: BusinessGoalWhereUniqueInput | BusinessGoalWhereUniqueInput[]
+    connect?: BusinessGoalWhereUniqueInput | BusinessGoalWhereUniqueInput[]
+    update?: BusinessGoalUpdateWithWhereUniqueWithoutCompanyInput | BusinessGoalUpdateWithWhereUniqueWithoutCompanyInput[]
+    updateMany?: BusinessGoalUpdateManyWithWhereWithoutCompanyInput | BusinessGoalUpdateManyWithWhereWithoutCompanyInput[]
+    deleteMany?: BusinessGoalScalarWhereInput | BusinessGoalScalarWhereInput[]
+  }
+
   export type UserUncheckedUpdateManyWithoutCompanyNestedInput = {
     create?: XOR<UserCreateWithoutCompanyInput, UserUncheckedCreateWithoutCompanyInput> | UserCreateWithoutCompanyInput[] | UserUncheckedCreateWithoutCompanyInput[]
     connectOrCreate?: UserCreateOrConnectWithoutCompanyInput | UserCreateOrConnectWithoutCompanyInput[]
@@ -45449,6 +47148,20 @@ export namespace Prisma {
     update?: InvoiceUpdateWithWhereUniqueWithoutCompanyInput | InvoiceUpdateWithWhereUniqueWithoutCompanyInput[]
     updateMany?: InvoiceUpdateManyWithWhereWithoutCompanyInput | InvoiceUpdateManyWithWhereWithoutCompanyInput[]
     deleteMany?: InvoiceScalarWhereInput | InvoiceScalarWhereInput[]
+  }
+
+  export type BusinessGoalUncheckedUpdateManyWithoutCompanyNestedInput = {
+    create?: XOR<BusinessGoalCreateWithoutCompanyInput, BusinessGoalUncheckedCreateWithoutCompanyInput> | BusinessGoalCreateWithoutCompanyInput[] | BusinessGoalUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: BusinessGoalCreateOrConnectWithoutCompanyInput | BusinessGoalCreateOrConnectWithoutCompanyInput[]
+    upsert?: BusinessGoalUpsertWithWhereUniqueWithoutCompanyInput | BusinessGoalUpsertWithWhereUniqueWithoutCompanyInput[]
+    createMany?: BusinessGoalCreateManyCompanyInputEnvelope
+    set?: BusinessGoalWhereUniqueInput | BusinessGoalWhereUniqueInput[]
+    disconnect?: BusinessGoalWhereUniqueInput | BusinessGoalWhereUniqueInput[]
+    delete?: BusinessGoalWhereUniqueInput | BusinessGoalWhereUniqueInput[]
+    connect?: BusinessGoalWhereUniqueInput | BusinessGoalWhereUniqueInput[]
+    update?: BusinessGoalUpdateWithWhereUniqueWithoutCompanyInput | BusinessGoalUpdateWithWhereUniqueWithoutCompanyInput[]
+    updateMany?: BusinessGoalUpdateManyWithWhereWithoutCompanyInput | BusinessGoalUpdateManyWithWhereWithoutCompanyInput[]
+    deleteMany?: BusinessGoalScalarWhereInput | BusinessGoalScalarWhereInput[]
   }
 
   export type CompanyCreateNestedOneWithoutUsersInput = {
@@ -45760,6 +47473,13 @@ export namespace Prisma {
     connect?: EventWhereUniqueInput | EventWhereUniqueInput[]
   }
 
+  export type BusinessGoalCreateNestedManyWithoutCantinaInput = {
+    create?: XOR<BusinessGoalCreateWithoutCantinaInput, BusinessGoalUncheckedCreateWithoutCantinaInput> | BusinessGoalCreateWithoutCantinaInput[] | BusinessGoalUncheckedCreateWithoutCantinaInput[]
+    connectOrCreate?: BusinessGoalCreateOrConnectWithoutCantinaInput | BusinessGoalCreateOrConnectWithoutCantinaInput[]
+    createMany?: BusinessGoalCreateManyCantinaInputEnvelope
+    connect?: BusinessGoalWhereUniqueInput | BusinessGoalWhereUniqueInput[]
+  }
+
   export type UserUncheckedCreateNestedOneWithoutCantinaInput = {
     create?: XOR<UserCreateWithoutCantinaInput, UserUncheckedCreateWithoutCantinaInput>
     connectOrCreate?: UserCreateOrConnectWithoutCantinaInput
@@ -45813,6 +47533,13 @@ export namespace Prisma {
     connectOrCreate?: EventCreateOrConnectWithoutCantinaInput | EventCreateOrConnectWithoutCantinaInput[]
     createMany?: EventCreateManyCantinaInputEnvelope
     connect?: EventWhereUniqueInput | EventWhereUniqueInput[]
+  }
+
+  export type BusinessGoalUncheckedCreateNestedManyWithoutCantinaInput = {
+    create?: XOR<BusinessGoalCreateWithoutCantinaInput, BusinessGoalUncheckedCreateWithoutCantinaInput> | BusinessGoalCreateWithoutCantinaInput[] | BusinessGoalUncheckedCreateWithoutCantinaInput[]
+    connectOrCreate?: BusinessGoalCreateOrConnectWithoutCantinaInput | BusinessGoalCreateOrConnectWithoutCantinaInput[]
+    createMany?: BusinessGoalCreateManyCantinaInputEnvelope
+    connect?: BusinessGoalWhereUniqueInput | BusinessGoalWhereUniqueInput[]
   }
 
   export type DecimalFieldUpdateOperationsInput = {
@@ -45939,6 +47666,20 @@ export namespace Prisma {
     deleteMany?: EventScalarWhereInput | EventScalarWhereInput[]
   }
 
+  export type BusinessGoalUpdateManyWithoutCantinaNestedInput = {
+    create?: XOR<BusinessGoalCreateWithoutCantinaInput, BusinessGoalUncheckedCreateWithoutCantinaInput> | BusinessGoalCreateWithoutCantinaInput[] | BusinessGoalUncheckedCreateWithoutCantinaInput[]
+    connectOrCreate?: BusinessGoalCreateOrConnectWithoutCantinaInput | BusinessGoalCreateOrConnectWithoutCantinaInput[]
+    upsert?: BusinessGoalUpsertWithWhereUniqueWithoutCantinaInput | BusinessGoalUpsertWithWhereUniqueWithoutCantinaInput[]
+    createMany?: BusinessGoalCreateManyCantinaInputEnvelope
+    set?: BusinessGoalWhereUniqueInput | BusinessGoalWhereUniqueInput[]
+    disconnect?: BusinessGoalWhereUniqueInput | BusinessGoalWhereUniqueInput[]
+    delete?: BusinessGoalWhereUniqueInput | BusinessGoalWhereUniqueInput[]
+    connect?: BusinessGoalWhereUniqueInput | BusinessGoalWhereUniqueInput[]
+    update?: BusinessGoalUpdateWithWhereUniqueWithoutCantinaInput | BusinessGoalUpdateWithWhereUniqueWithoutCantinaInput[]
+    updateMany?: BusinessGoalUpdateManyWithWhereWithoutCantinaInput | BusinessGoalUpdateManyWithWhereWithoutCantinaInput[]
+    deleteMany?: BusinessGoalScalarWhereInput | BusinessGoalScalarWhereInput[]
+  }
+
   export type UserUncheckedUpdateOneWithoutCantinaNestedInput = {
     create?: XOR<UserCreateWithoutCantinaInput, UserUncheckedCreateWithoutCantinaInput>
     connectOrCreate?: UserCreateOrConnectWithoutCantinaInput
@@ -46045,6 +47786,20 @@ export namespace Prisma {
     update?: EventUpdateWithWhereUniqueWithoutCantinaInput | EventUpdateWithWhereUniqueWithoutCantinaInput[]
     updateMany?: EventUpdateManyWithWhereWithoutCantinaInput | EventUpdateManyWithWhereWithoutCantinaInput[]
     deleteMany?: EventScalarWhereInput | EventScalarWhereInput[]
+  }
+
+  export type BusinessGoalUncheckedUpdateManyWithoutCantinaNestedInput = {
+    create?: XOR<BusinessGoalCreateWithoutCantinaInput, BusinessGoalUncheckedCreateWithoutCantinaInput> | BusinessGoalCreateWithoutCantinaInput[] | BusinessGoalUncheckedCreateWithoutCantinaInput[]
+    connectOrCreate?: BusinessGoalCreateOrConnectWithoutCantinaInput | BusinessGoalCreateOrConnectWithoutCantinaInput[]
+    upsert?: BusinessGoalUpsertWithWhereUniqueWithoutCantinaInput | BusinessGoalUpsertWithWhereUniqueWithoutCantinaInput[]
+    createMany?: BusinessGoalCreateManyCantinaInputEnvelope
+    set?: BusinessGoalWhereUniqueInput | BusinessGoalWhereUniqueInput[]
+    disconnect?: BusinessGoalWhereUniqueInput | BusinessGoalWhereUniqueInput[]
+    delete?: BusinessGoalWhereUniqueInput | BusinessGoalWhereUniqueInput[]
+    connect?: BusinessGoalWhereUniqueInput | BusinessGoalWhereUniqueInput[]
+    update?: BusinessGoalUpdateWithWhereUniqueWithoutCantinaInput | BusinessGoalUpdateWithWhereUniqueWithoutCantinaInput[]
+    updateMany?: BusinessGoalUpdateManyWithWhereWithoutCantinaInput | BusinessGoalUpdateManyWithWhereWithoutCantinaInput[]
+    deleteMany?: BusinessGoalScalarWhereInput | BusinessGoalScalarWhereInput[]
   }
 
   export type CompanyCreateNestedOneWithoutCategoriesInput = {
@@ -47649,6 +49404,42 @@ export namespace Prisma {
     update?: XOR<XOR<SaleUpdateToOneWithWhereWithoutIvoicesInput, SaleUpdateWithoutIvoicesInput>, SaleUncheckedUpdateWithoutIvoicesInput>
   }
 
+  export type CompanyCreateNestedOneWithoutBusinessGoalsInput = {
+    create?: XOR<CompanyCreateWithoutBusinessGoalsInput, CompanyUncheckedCreateWithoutBusinessGoalsInput>
+    connectOrCreate?: CompanyCreateOrConnectWithoutBusinessGoalsInput
+    connect?: CompanyWhereUniqueInput
+  }
+
+  export type CantinaCreateNestedOneWithoutBusinessGoalsInput = {
+    create?: XOR<CantinaCreateWithoutBusinessGoalsInput, CantinaUncheckedCreateWithoutBusinessGoalsInput>
+    connectOrCreate?: CantinaCreateOrConnectWithoutBusinessGoalsInput
+    connect?: CantinaWhereUniqueInput
+  }
+
+  export type NullableIntFieldUpdateOperationsInput = {
+    set?: number | null
+    increment?: number
+    decrement?: number
+    multiply?: number
+    divide?: number
+  }
+
+  export type CompanyUpdateOneRequiredWithoutBusinessGoalsNestedInput = {
+    create?: XOR<CompanyCreateWithoutBusinessGoalsInput, CompanyUncheckedCreateWithoutBusinessGoalsInput>
+    connectOrCreate?: CompanyCreateOrConnectWithoutBusinessGoalsInput
+    upsert?: CompanyUpsertWithoutBusinessGoalsInput
+    connect?: CompanyWhereUniqueInput
+    update?: XOR<XOR<CompanyUpdateToOneWithWhereWithoutBusinessGoalsInput, CompanyUpdateWithoutBusinessGoalsInput>, CompanyUncheckedUpdateWithoutBusinessGoalsInput>
+  }
+
+  export type CantinaUpdateOneRequiredWithoutBusinessGoalsNestedInput = {
+    create?: XOR<CantinaCreateWithoutBusinessGoalsInput, CantinaUncheckedCreateWithoutBusinessGoalsInput>
+    connectOrCreate?: CantinaCreateOrConnectWithoutBusinessGoalsInput
+    upsert?: CantinaUpsertWithoutBusinessGoalsInput
+    connect?: CantinaWhereUniqueInput
+    update?: XOR<XOR<CantinaUpdateToOneWithWhereWithoutBusinessGoalsInput, CantinaUpdateWithoutBusinessGoalsInput>, CantinaUncheckedUpdateWithoutBusinessGoalsInput>
+  }
+
   export type NestedStringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -48183,6 +49974,33 @@ export namespace Prisma {
     _max?: NestedEnumEventStatusFilter<$PrismaModel>
   }
 
+  export type NestedIntNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel> | null
+    in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntNullableWithAggregatesFilter<$PrismaModel> | number | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _avg?: NestedFloatNullableFilter<$PrismaModel>
+    _sum?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedIntNullableFilter<$PrismaModel>
+    _max?: NestedIntNullableFilter<$PrismaModel>
+  }
+
+  export type NestedFloatNullableFilter<$PrismaModel = never> = {
+    equals?: number | FloatFieldRefInput<$PrismaModel> | null
+    in?: number[] | ListFloatFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListFloatFieldRefInput<$PrismaModel> | null
+    lt?: number | FloatFieldRefInput<$PrismaModel>
+    lte?: number | FloatFieldRefInput<$PrismaModel>
+    gt?: number | FloatFieldRefInput<$PrismaModel>
+    gte?: number | FloatFieldRefInput<$PrismaModel>
+    not?: NestedFloatNullableFilter<$PrismaModel> | number | null
+  }
+
   export type UserCreateWithoutCompanyInput = {
     id?: string
     name: string
@@ -48248,6 +50066,7 @@ export namespace Prisma {
     transfersIn?: StockTransferCreateNestedManyWithoutDestinationInput
     stockBatches?: StockBatchCreateNestedManyWithoutCantinaInput
     events?: EventCreateNestedManyWithoutCantinaInput
+    businessGoals?: BusinessGoalCreateNestedManyWithoutCantinaInput
   }
 
   export type CantinaUncheckedCreateWithoutCompanyInput = {
@@ -48269,6 +50088,7 @@ export namespace Prisma {
     transfersIn?: StockTransferUncheckedCreateNestedManyWithoutDestinationInput
     stockBatches?: StockBatchUncheckedCreateNestedManyWithoutCantinaInput
     events?: EventUncheckedCreateNestedManyWithoutCantinaInput
+    businessGoals?: BusinessGoalUncheckedCreateNestedManyWithoutCantinaInput
   }
 
   export type CantinaCreateOrConnectWithoutCompanyInput = {
@@ -49045,6 +50865,42 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type BusinessGoalCreateWithoutCompanyInput = {
+    id?: string
+    metric: string
+    type: string
+    year: number
+    scope?: string | null
+    month?: number | null
+    value: Decimal | DecimalJsLike | number | string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    cantina: CantinaCreateNestedOneWithoutBusinessGoalsInput
+  }
+
+  export type BusinessGoalUncheckedCreateWithoutCompanyInput = {
+    id?: string
+    cantinaId: string
+    metric: string
+    type: string
+    year: number
+    scope?: string | null
+    month?: number | null
+    value: Decimal | DecimalJsLike | number | string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type BusinessGoalCreateOrConnectWithoutCompanyInput = {
+    where: BusinessGoalWhereUniqueInput
+    create: XOR<BusinessGoalCreateWithoutCompanyInput, BusinessGoalUncheckedCreateWithoutCompanyInput>
+  }
+
+  export type BusinessGoalCreateManyCompanyInputEnvelope = {
+    data: BusinessGoalCreateManyCompanyInput | BusinessGoalCreateManyCompanyInput[]
+    skipDuplicates?: boolean
+  }
+
   export type UserUpsertWithWhereUniqueWithoutCompanyInput = {
     where: UserWhereUniqueInput
     update: XOR<UserUpdateWithoutCompanyInput, UserUncheckedUpdateWithoutCompanyInput>
@@ -49774,6 +51630,39 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"Invoice"> | Date | string
   }
 
+  export type BusinessGoalUpsertWithWhereUniqueWithoutCompanyInput = {
+    where: BusinessGoalWhereUniqueInput
+    update: XOR<BusinessGoalUpdateWithoutCompanyInput, BusinessGoalUncheckedUpdateWithoutCompanyInput>
+    create: XOR<BusinessGoalCreateWithoutCompanyInput, BusinessGoalUncheckedCreateWithoutCompanyInput>
+  }
+
+  export type BusinessGoalUpdateWithWhereUniqueWithoutCompanyInput = {
+    where: BusinessGoalWhereUniqueInput
+    data: XOR<BusinessGoalUpdateWithoutCompanyInput, BusinessGoalUncheckedUpdateWithoutCompanyInput>
+  }
+
+  export type BusinessGoalUpdateManyWithWhereWithoutCompanyInput = {
+    where: BusinessGoalScalarWhereInput
+    data: XOR<BusinessGoalUpdateManyMutationInput, BusinessGoalUncheckedUpdateManyWithoutCompanyInput>
+  }
+
+  export type BusinessGoalScalarWhereInput = {
+    AND?: BusinessGoalScalarWhereInput | BusinessGoalScalarWhereInput[]
+    OR?: BusinessGoalScalarWhereInput[]
+    NOT?: BusinessGoalScalarWhereInput | BusinessGoalScalarWhereInput[]
+    id?: StringFilter<"BusinessGoal"> | string
+    companyId?: StringFilter<"BusinessGoal"> | string
+    cantinaId?: StringFilter<"BusinessGoal"> | string
+    metric?: StringFilter<"BusinessGoal"> | string
+    type?: StringFilter<"BusinessGoal"> | string
+    year?: IntFilter<"BusinessGoal"> | number
+    scope?: StringNullableFilter<"BusinessGoal"> | string | null
+    month?: IntNullableFilter<"BusinessGoal"> | number | null
+    value?: DecimalFilter<"BusinessGoal"> | Decimal | DecimalJsLike | number | string
+    createdAt?: DateTimeFilter<"BusinessGoal"> | Date | string
+    updatedAt?: DateTimeFilter<"BusinessGoal"> | Date | string
+  }
+
   export type CompanyCreateWithoutUsersInput = {
     id?: string
     name: string
@@ -49810,6 +51699,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionCreateNestedManyWithoutCompanyInput
     events?: EventCreateNestedManyWithoutCompanyInput
     ivoices?: InvoiceCreateNestedManyWithoutCompanyInput
+    businessGoals?: BusinessGoalCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutUsersInput = {
@@ -49848,6 +51738,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionUncheckedCreateNestedManyWithoutCompanyInput
     events?: EventUncheckedCreateNestedManyWithoutCompanyInput
     ivoices?: InvoiceUncheckedCreateNestedManyWithoutCompanyInput
+    businessGoals?: BusinessGoalUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutUsersInput = {
@@ -49874,6 +51765,7 @@ export namespace Prisma {
     transfersIn?: StockTransferCreateNestedManyWithoutDestinationInput
     stockBatches?: StockBatchCreateNestedManyWithoutCantinaInput
     events?: EventCreateNestedManyWithoutCantinaInput
+    businessGoals?: BusinessGoalCreateNestedManyWithoutCantinaInput
   }
 
   export type CantinaUncheckedCreateWithoutUserInput = {
@@ -49895,6 +51787,7 @@ export namespace Prisma {
     transfersIn?: StockTransferUncheckedCreateNestedManyWithoutDestinationInput
     stockBatches?: StockBatchUncheckedCreateNestedManyWithoutCantinaInput
     events?: EventUncheckedCreateNestedManyWithoutCantinaInput
+    businessGoals?: BusinessGoalUncheckedCreateNestedManyWithoutCantinaInput
   }
 
   export type CantinaCreateOrConnectWithoutUserInput = {
@@ -50139,6 +52032,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionUpdateManyWithoutCompanyNestedInput
     events?: EventUpdateManyWithoutCompanyNestedInput
     ivoices?: InvoiceUpdateManyWithoutCompanyNestedInput
+    businessGoals?: BusinessGoalUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutUsersInput = {
@@ -50177,6 +52071,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionUncheckedUpdateManyWithoutCompanyNestedInput
     events?: EventUncheckedUpdateManyWithoutCompanyNestedInput
     ivoices?: InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
+    businessGoals?: BusinessGoalUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type CantinaUpsertWithoutUserInput = {
@@ -50209,6 +52104,7 @@ export namespace Prisma {
     transfersIn?: StockTransferUpdateManyWithoutDestinationNestedInput
     stockBatches?: StockBatchUpdateManyWithoutCantinaNestedInput
     events?: EventUpdateManyWithoutCantinaNestedInput
+    businessGoals?: BusinessGoalUpdateManyWithoutCantinaNestedInput
   }
 
   export type CantinaUncheckedUpdateWithoutUserInput = {
@@ -50230,6 +52126,7 @@ export namespace Prisma {
     transfersIn?: StockTransferUncheckedUpdateManyWithoutDestinationNestedInput
     stockBatches?: StockBatchUncheckedUpdateManyWithoutCantinaNestedInput
     events?: EventUncheckedUpdateManyWithoutCantinaNestedInput
+    businessGoals?: BusinessGoalUncheckedUpdateManyWithoutCantinaNestedInput
   }
 
   export type SaleUpsertWithWhereUniqueWithoutUserInput = {
@@ -50348,6 +52245,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionCreateNestedManyWithoutCompanyInput
     events?: EventCreateNestedManyWithoutCompanyInput
     ivoices?: InvoiceCreateNestedManyWithoutCompanyInput
+    businessGoals?: BusinessGoalCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutCantinasInput = {
@@ -50386,6 +52284,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionUncheckedCreateNestedManyWithoutCompanyInput
     events?: EventUncheckedCreateNestedManyWithoutCompanyInput
     ivoices?: InvoiceUncheckedCreateNestedManyWithoutCompanyInput
+    businessGoals?: BusinessGoalUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutCantinasInput = {
@@ -50724,6 +52623,42 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type BusinessGoalCreateWithoutCantinaInput = {
+    id?: string
+    metric: string
+    type: string
+    year: number
+    scope?: string | null
+    month?: number | null
+    value: Decimal | DecimalJsLike | number | string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    company: CompanyCreateNestedOneWithoutBusinessGoalsInput
+  }
+
+  export type BusinessGoalUncheckedCreateWithoutCantinaInput = {
+    id?: string
+    companyId: string
+    metric: string
+    type: string
+    year: number
+    scope?: string | null
+    month?: number | null
+    value: Decimal | DecimalJsLike | number | string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type BusinessGoalCreateOrConnectWithoutCantinaInput = {
+    where: BusinessGoalWhereUniqueInput
+    create: XOR<BusinessGoalCreateWithoutCantinaInput, BusinessGoalUncheckedCreateWithoutCantinaInput>
+  }
+
+  export type BusinessGoalCreateManyCantinaInputEnvelope = {
+    data: BusinessGoalCreateManyCantinaInput | BusinessGoalCreateManyCantinaInput[]
+    skipDuplicates?: boolean
+  }
+
   export type CompanyUpsertWithoutCantinasInput = {
     update: XOR<CompanyUpdateWithoutCantinasInput, CompanyUncheckedUpdateWithoutCantinasInput>
     create: XOR<CompanyCreateWithoutCantinasInput, CompanyUncheckedCreateWithoutCantinasInput>
@@ -50771,6 +52706,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionUpdateManyWithoutCompanyNestedInput
     events?: EventUpdateManyWithoutCompanyNestedInput
     ivoices?: InvoiceUpdateManyWithoutCompanyNestedInput
+    businessGoals?: BusinessGoalUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutCantinasInput = {
@@ -50809,6 +52745,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionUncheckedUpdateManyWithoutCompanyNestedInput
     events?: EventUncheckedUpdateManyWithoutCompanyNestedInput
     ivoices?: InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
+    businessGoals?: BusinessGoalUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type UserUpsertWithoutCantinaInput = {
@@ -50970,6 +52907,22 @@ export namespace Prisma {
     data: XOR<EventUpdateManyMutationInput, EventUncheckedUpdateManyWithoutCantinaInput>
   }
 
+  export type BusinessGoalUpsertWithWhereUniqueWithoutCantinaInput = {
+    where: BusinessGoalWhereUniqueInput
+    update: XOR<BusinessGoalUpdateWithoutCantinaInput, BusinessGoalUncheckedUpdateWithoutCantinaInput>
+    create: XOR<BusinessGoalCreateWithoutCantinaInput, BusinessGoalUncheckedCreateWithoutCantinaInput>
+  }
+
+  export type BusinessGoalUpdateWithWhereUniqueWithoutCantinaInput = {
+    where: BusinessGoalWhereUniqueInput
+    data: XOR<BusinessGoalUpdateWithoutCantinaInput, BusinessGoalUncheckedUpdateWithoutCantinaInput>
+  }
+
+  export type BusinessGoalUpdateManyWithWhereWithoutCantinaInput = {
+    where: BusinessGoalScalarWhereInput
+    data: XOR<BusinessGoalUpdateManyMutationInput, BusinessGoalUncheckedUpdateManyWithoutCantinaInput>
+  }
+
   export type CompanyCreateWithoutCategoriesInput = {
     id?: string
     name: string
@@ -51006,6 +52959,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionCreateNestedManyWithoutCompanyInput
     events?: EventCreateNestedManyWithoutCompanyInput
     ivoices?: InvoiceCreateNestedManyWithoutCompanyInput
+    businessGoals?: BusinessGoalCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutCategoriesInput = {
@@ -51044,6 +52998,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionUncheckedCreateNestedManyWithoutCompanyInput
     events?: EventUncheckedCreateNestedManyWithoutCompanyInput
     ivoices?: InvoiceUncheckedCreateNestedManyWithoutCompanyInput
+    businessGoals?: BusinessGoalUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutCategoriesInput = {
@@ -51156,6 +53111,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionUpdateManyWithoutCompanyNestedInput
     events?: EventUpdateManyWithoutCompanyNestedInput
     ivoices?: InvoiceUpdateManyWithoutCompanyNestedInput
+    businessGoals?: BusinessGoalUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutCategoriesInput = {
@@ -51194,6 +53150,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionUncheckedUpdateManyWithoutCompanyNestedInput
     events?: EventUncheckedUpdateManyWithoutCompanyNestedInput
     ivoices?: InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
+    businessGoals?: BusinessGoalUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type ProductUpsertWithWhereUniqueWithoutCategoryInput = {
@@ -51248,6 +53205,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionCreateNestedManyWithoutCompanyInput
     events?: EventCreateNestedManyWithoutCompanyInput
     ivoices?: InvoiceCreateNestedManyWithoutCompanyInput
+    businessGoals?: BusinessGoalCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutCostCategoriesInput = {
@@ -51286,6 +53244,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionUncheckedCreateNestedManyWithoutCompanyInput
     events?: EventUncheckedCreateNestedManyWithoutCompanyInput
     ivoices?: InvoiceUncheckedCreateNestedManyWithoutCompanyInput
+    businessGoals?: BusinessGoalUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutCostCategoriesInput = {
@@ -51386,6 +53345,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionUpdateManyWithoutCompanyNestedInput
     events?: EventUpdateManyWithoutCompanyNestedInput
     ivoices?: InvoiceUpdateManyWithoutCompanyNestedInput
+    businessGoals?: BusinessGoalUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutCostCategoriesInput = {
@@ -51424,6 +53384,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionUncheckedUpdateManyWithoutCompanyNestedInput
     events?: EventUncheckedUpdateManyWithoutCompanyNestedInput
     ivoices?: InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
+    businessGoals?: BusinessGoalUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type CostUpsertWithWhereUniqueWithoutCategoryInput = {
@@ -51478,6 +53439,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionCreateNestedManyWithoutCompanyInput
     events?: EventCreateNestedManyWithoutCompanyInput
     ivoices?: InvoiceCreateNestedManyWithoutCompanyInput
+    businessGoals?: BusinessGoalCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutSuppliersInput = {
@@ -51516,6 +53478,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionUncheckedCreateNestedManyWithoutCompanyInput
     events?: EventUncheckedCreateNestedManyWithoutCompanyInput
     ivoices?: InvoiceUncheckedCreateNestedManyWithoutCompanyInput
+    businessGoals?: BusinessGoalUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutSuppliersInput = {
@@ -51672,6 +53635,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionUpdateManyWithoutCompanyNestedInput
     events?: EventUpdateManyWithoutCompanyNestedInput
     ivoices?: InvoiceUpdateManyWithoutCompanyNestedInput
+    businessGoals?: BusinessGoalUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutSuppliersInput = {
@@ -51710,6 +53674,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionUncheckedUpdateManyWithoutCompanyNestedInput
     events?: EventUncheckedUpdateManyWithoutCompanyNestedInput
     ivoices?: InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
+    businessGoals?: BusinessGoalUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type ProductUpsertWithWhereUniqueWithoutSupplierInput = {
@@ -51780,6 +53745,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionCreateNestedManyWithoutCompanyInput
     events?: EventCreateNestedManyWithoutCompanyInput
     ivoices?: InvoiceCreateNestedManyWithoutCompanyInput
+    businessGoals?: BusinessGoalCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutProductsInput = {
@@ -51818,6 +53784,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionUncheckedCreateNestedManyWithoutCompanyInput
     events?: EventUncheckedCreateNestedManyWithoutCompanyInput
     ivoices?: InvoiceUncheckedCreateNestedManyWithoutCompanyInput
+    businessGoals?: BusinessGoalUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutProductsInput = {
@@ -52129,6 +54096,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionUpdateManyWithoutCompanyNestedInput
     events?: EventUpdateManyWithoutCompanyNestedInput
     ivoices?: InvoiceUpdateManyWithoutCompanyNestedInput
+    businessGoals?: BusinessGoalUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutProductsInput = {
@@ -52167,6 +54135,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionUncheckedUpdateManyWithoutCompanyNestedInput
     events?: EventUncheckedUpdateManyWithoutCompanyNestedInput
     ivoices?: InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
+    businessGoals?: BusinessGoalUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type CategoryUpsertWithoutProductsInput = {
@@ -52432,6 +54401,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionCreateNestedManyWithoutCompanyInput
     events?: EventCreateNestedManyWithoutCompanyInput
     ivoices?: InvoiceCreateNestedManyWithoutCompanyInput
+    businessGoals?: BusinessGoalCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutCentralStocksInput = {
@@ -52470,6 +54440,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionUncheckedCreateNestedManyWithoutCompanyInput
     events?: EventUncheckedCreateNestedManyWithoutCompanyInput
     ivoices?: InvoiceUncheckedCreateNestedManyWithoutCompanyInput
+    businessGoals?: BusinessGoalUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutCentralStocksInput = {
@@ -52577,6 +54548,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionUpdateManyWithoutCompanyNestedInput
     events?: EventUpdateManyWithoutCompanyNestedInput
     ivoices?: InvoiceUpdateManyWithoutCompanyNestedInput
+    businessGoals?: BusinessGoalUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutCentralStocksInput = {
@@ -52615,6 +54587,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionUncheckedUpdateManyWithoutCompanyNestedInput
     events?: EventUncheckedUpdateManyWithoutCompanyNestedInput
     ivoices?: InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
+    businessGoals?: BusinessGoalUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type ProductUpsertWithoutCentralStockInput = {
@@ -52712,6 +54685,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionCreateNestedManyWithoutCompanyInput
     events?: EventCreateNestedManyWithoutCompanyInput
     ivoices?: InvoiceCreateNestedManyWithoutCompanyInput
+    businessGoals?: BusinessGoalCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutCantinaStocksInput = {
@@ -52750,6 +54724,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionUncheckedCreateNestedManyWithoutCompanyInput
     events?: EventUncheckedCreateNestedManyWithoutCompanyInput
     ivoices?: InvoiceUncheckedCreateNestedManyWithoutCompanyInput
+    businessGoals?: BusinessGoalUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutCantinaStocksInput = {
@@ -52776,6 +54751,7 @@ export namespace Prisma {
     transfersIn?: StockTransferCreateNestedManyWithoutDestinationInput
     stockBatches?: StockBatchCreateNestedManyWithoutCantinaInput
     events?: EventCreateNestedManyWithoutCantinaInput
+    businessGoals?: BusinessGoalCreateNestedManyWithoutCantinaInput
   }
 
   export type CantinaUncheckedCreateWithoutCantinaStocksInput = {
@@ -52797,6 +54773,7 @@ export namespace Prisma {
     transfersIn?: StockTransferUncheckedCreateNestedManyWithoutDestinationInput
     stockBatches?: StockBatchUncheckedCreateNestedManyWithoutCantinaInput
     events?: EventUncheckedCreateNestedManyWithoutCantinaInput
+    businessGoals?: BusinessGoalUncheckedCreateNestedManyWithoutCantinaInput
   }
 
   export type CantinaCreateOrConnectWithoutCantinaStocksInput = {
@@ -52904,6 +54881,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionUpdateManyWithoutCompanyNestedInput
     events?: EventUpdateManyWithoutCompanyNestedInput
     ivoices?: InvoiceUpdateManyWithoutCompanyNestedInput
+    businessGoals?: BusinessGoalUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutCantinaStocksInput = {
@@ -52942,6 +54920,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionUncheckedUpdateManyWithoutCompanyNestedInput
     events?: EventUncheckedUpdateManyWithoutCompanyNestedInput
     ivoices?: InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
+    businessGoals?: BusinessGoalUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type CantinaUpsertWithoutCantinaStocksInput = {
@@ -52974,6 +54953,7 @@ export namespace Prisma {
     transfersIn?: StockTransferUpdateManyWithoutDestinationNestedInput
     stockBatches?: StockBatchUpdateManyWithoutCantinaNestedInput
     events?: EventUpdateManyWithoutCantinaNestedInput
+    businessGoals?: BusinessGoalUpdateManyWithoutCantinaNestedInput
   }
 
   export type CantinaUncheckedUpdateWithoutCantinaStocksInput = {
@@ -52995,6 +54975,7 @@ export namespace Prisma {
     transfersIn?: StockTransferUncheckedUpdateManyWithoutDestinationNestedInput
     stockBatches?: StockBatchUncheckedUpdateManyWithoutCantinaNestedInput
     events?: EventUncheckedUpdateManyWithoutCantinaNestedInput
+    businessGoals?: BusinessGoalUncheckedUpdateManyWithoutCantinaNestedInput
   }
 
   export type ProductUpsertWithoutCantinaStocksInput = {
@@ -53092,6 +55073,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionCreateNestedManyWithoutCompanyInput
     events?: EventCreateNestedManyWithoutCompanyInput
     ivoices?: InvoiceCreateNestedManyWithoutCompanyInput
+    businessGoals?: BusinessGoalCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutPurchasesInput = {
@@ -53130,6 +55112,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionUncheckedCreateNestedManyWithoutCompanyInput
     events?: EventUncheckedCreateNestedManyWithoutCompanyInput
     ivoices?: InvoiceUncheckedCreateNestedManyWithoutCompanyInput
+    businessGoals?: BusinessGoalUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutPurchasesInput = {
@@ -53245,6 +55228,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionUpdateManyWithoutCompanyNestedInput
     events?: EventUpdateManyWithoutCompanyNestedInput
     ivoices?: InvoiceUpdateManyWithoutCompanyNestedInput
+    businessGoals?: BusinessGoalUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutPurchasesInput = {
@@ -53283,6 +55267,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionUncheckedUpdateManyWithoutCompanyNestedInput
     events?: EventUncheckedUpdateManyWithoutCompanyNestedInput
     ivoices?: InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
+    businessGoals?: BusinessGoalUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type SupplierUpsertWithoutPurchasesInput = {
@@ -53574,6 +55559,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionCreateNestedManyWithoutCompanyInput
     events?: EventCreateNestedManyWithoutCompanyInput
     ivoices?: InvoiceCreateNestedManyWithoutCompanyInput
+    businessGoals?: BusinessGoalCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutTransfersInput = {
@@ -53612,6 +55598,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionUncheckedCreateNestedManyWithoutCompanyInput
     events?: EventUncheckedCreateNestedManyWithoutCompanyInput
     ivoices?: InvoiceUncheckedCreateNestedManyWithoutCompanyInput
+    businessGoals?: BusinessGoalUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutTransfersInput = {
@@ -53638,6 +55625,7 @@ export namespace Prisma {
     employees?: EmployeeCreateNestedManyWithoutCantinaInput
     stockBatches?: StockBatchCreateNestedManyWithoutCantinaInput
     events?: EventCreateNestedManyWithoutCantinaInput
+    businessGoals?: BusinessGoalCreateNestedManyWithoutCantinaInput
   }
 
   export type CantinaUncheckedCreateWithoutTransfersInInput = {
@@ -53659,6 +55647,7 @@ export namespace Prisma {
     employees?: EmployeeUncheckedCreateNestedManyWithoutCantinaInput
     stockBatches?: StockBatchUncheckedCreateNestedManyWithoutCantinaInput
     events?: EventUncheckedCreateNestedManyWithoutCantinaInput
+    businessGoals?: BusinessGoalUncheckedCreateNestedManyWithoutCantinaInput
   }
 
   export type CantinaCreateOrConnectWithoutTransfersInInput = {
@@ -53776,6 +55765,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionUpdateManyWithoutCompanyNestedInput
     events?: EventUpdateManyWithoutCompanyNestedInput
     ivoices?: InvoiceUpdateManyWithoutCompanyNestedInput
+    businessGoals?: BusinessGoalUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutTransfersInput = {
@@ -53814,6 +55804,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionUncheckedUpdateManyWithoutCompanyNestedInput
     events?: EventUncheckedUpdateManyWithoutCompanyNestedInput
     ivoices?: InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
+    businessGoals?: BusinessGoalUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type CantinaUpsertWithoutTransfersInInput = {
@@ -53846,6 +55837,7 @@ export namespace Prisma {
     employees?: EmployeeUpdateManyWithoutCantinaNestedInput
     stockBatches?: StockBatchUpdateManyWithoutCantinaNestedInput
     events?: EventUpdateManyWithoutCantinaNestedInput
+    businessGoals?: BusinessGoalUpdateManyWithoutCantinaNestedInput
   }
 
   export type CantinaUncheckedUpdateWithoutTransfersInInput = {
@@ -53867,6 +55859,7 @@ export namespace Prisma {
     employees?: EmployeeUncheckedUpdateManyWithoutCantinaNestedInput
     stockBatches?: StockBatchUncheckedUpdateManyWithoutCantinaNestedInput
     events?: EventUncheckedUpdateManyWithoutCantinaNestedInput
+    businessGoals?: BusinessGoalUncheckedUpdateManyWithoutCantinaNestedInput
   }
 
   export type UserUpsertWithoutTransfersCreatedInput = {
@@ -54144,6 +56137,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionCreateNestedManyWithoutCompanyInput
     events?: EventCreateNestedManyWithoutCompanyInput
     ivoices?: InvoiceCreateNestedManyWithoutCompanyInput
+    businessGoals?: BusinessGoalCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutStockMovementsInput = {
@@ -54182,6 +56176,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionUncheckedCreateNestedManyWithoutCompanyInput
     events?: EventUncheckedCreateNestedManyWithoutCompanyInput
     ivoices?: InvoiceUncheckedCreateNestedManyWithoutCompanyInput
+    businessGoals?: BusinessGoalUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutStockMovementsInput = {
@@ -54330,6 +56325,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionUpdateManyWithoutCompanyNestedInput
     events?: EventUpdateManyWithoutCompanyNestedInput
     ivoices?: InvoiceUpdateManyWithoutCompanyNestedInput
+    businessGoals?: BusinessGoalUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutStockMovementsInput = {
@@ -54368,6 +56364,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionUncheckedUpdateManyWithoutCompanyNestedInput
     events?: EventUncheckedUpdateManyWithoutCompanyNestedInput
     ivoices?: InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
+    businessGoals?: BusinessGoalUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type ProductUpsertWithoutStockMovementsInput = {
@@ -54512,6 +56509,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionCreateNestedManyWithoutCompanyInput
     events?: EventCreateNestedManyWithoutCompanyInput
     ivoices?: InvoiceCreateNestedManyWithoutCompanyInput
+    businessGoals?: BusinessGoalCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutSalesInput = {
@@ -54550,6 +56548,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionUncheckedCreateNestedManyWithoutCompanyInput
     events?: EventUncheckedCreateNestedManyWithoutCompanyInput
     ivoices?: InvoiceUncheckedCreateNestedManyWithoutCompanyInput
+    businessGoals?: BusinessGoalUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutSalesInput = {
@@ -54576,6 +56575,7 @@ export namespace Prisma {
     transfersIn?: StockTransferCreateNestedManyWithoutDestinationInput
     stockBatches?: StockBatchCreateNestedManyWithoutCantinaInput
     events?: EventCreateNestedManyWithoutCantinaInput
+    businessGoals?: BusinessGoalCreateNestedManyWithoutCantinaInput
   }
 
   export type CantinaUncheckedCreateWithoutSalesInput = {
@@ -54597,6 +56597,7 @@ export namespace Prisma {
     transfersIn?: StockTransferUncheckedCreateNestedManyWithoutDestinationInput
     stockBatches?: StockBatchUncheckedCreateNestedManyWithoutCantinaInput
     events?: EventUncheckedCreateNestedManyWithoutCantinaInput
+    businessGoals?: BusinessGoalUncheckedCreateNestedManyWithoutCantinaInput
   }
 
   export type CantinaCreateOrConnectWithoutSalesInput = {
@@ -54757,6 +56758,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionUpdateManyWithoutCompanyNestedInput
     events?: EventUpdateManyWithoutCompanyNestedInput
     ivoices?: InvoiceUpdateManyWithoutCompanyNestedInput
+    businessGoals?: BusinessGoalUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutSalesInput = {
@@ -54795,6 +56797,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionUncheckedUpdateManyWithoutCompanyNestedInput
     events?: EventUncheckedUpdateManyWithoutCompanyNestedInput
     ivoices?: InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
+    businessGoals?: BusinessGoalUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type CantinaUpsertWithoutSalesInput = {
@@ -54827,6 +56830,7 @@ export namespace Prisma {
     transfersIn?: StockTransferUpdateManyWithoutDestinationNestedInput
     stockBatches?: StockBatchUpdateManyWithoutCantinaNestedInput
     events?: EventUpdateManyWithoutCantinaNestedInput
+    businessGoals?: BusinessGoalUpdateManyWithoutCantinaNestedInput
   }
 
   export type CantinaUncheckedUpdateWithoutSalesInput = {
@@ -54848,6 +56852,7 @@ export namespace Prisma {
     transfersIn?: StockTransferUncheckedUpdateManyWithoutDestinationNestedInput
     stockBatches?: StockBatchUncheckedUpdateManyWithoutCantinaNestedInput
     events?: EventUncheckedUpdateManyWithoutCantinaNestedInput
+    businessGoals?: BusinessGoalUncheckedUpdateManyWithoutCantinaNestedInput
   }
 
   export type UserUpsertWithoutSalesCreatedInput = {
@@ -55202,6 +57207,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionCreateNestedManyWithoutCompanyInput
     events?: EventCreateNestedManyWithoutCompanyInput
     ivoices?: InvoiceCreateNestedManyWithoutCompanyInput
+    businessGoals?: BusinessGoalCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutCostsInput = {
@@ -55240,6 +57246,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionUncheckedCreateNestedManyWithoutCompanyInput
     events?: EventUncheckedCreateNestedManyWithoutCompanyInput
     ivoices?: InvoiceUncheckedCreateNestedManyWithoutCompanyInput
+    businessGoals?: BusinessGoalUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutCostsInput = {
@@ -55266,6 +57273,7 @@ export namespace Prisma {
     transfersIn?: StockTransferCreateNestedManyWithoutDestinationInput
     stockBatches?: StockBatchCreateNestedManyWithoutCantinaInput
     events?: EventCreateNestedManyWithoutCantinaInput
+    businessGoals?: BusinessGoalCreateNestedManyWithoutCantinaInput
   }
 
   export type CantinaUncheckedCreateWithoutCostsInput = {
@@ -55287,6 +57295,7 @@ export namespace Prisma {
     transfersIn?: StockTransferUncheckedCreateNestedManyWithoutDestinationInput
     stockBatches?: StockBatchUncheckedCreateNestedManyWithoutCantinaInput
     events?: EventUncheckedCreateNestedManyWithoutCantinaInput
+    businessGoals?: BusinessGoalUncheckedCreateNestedManyWithoutCantinaInput
   }
 
   export type CantinaCreateOrConnectWithoutCostsInput = {
@@ -55403,6 +57412,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionUpdateManyWithoutCompanyNestedInput
     events?: EventUpdateManyWithoutCompanyNestedInput
     ivoices?: InvoiceUpdateManyWithoutCompanyNestedInput
+    businessGoals?: BusinessGoalUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutCostsInput = {
@@ -55441,6 +57451,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionUncheckedUpdateManyWithoutCompanyNestedInput
     events?: EventUncheckedUpdateManyWithoutCompanyNestedInput
     ivoices?: InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
+    businessGoals?: BusinessGoalUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type CantinaUpsertWithoutCostsInput = {
@@ -55473,6 +57484,7 @@ export namespace Prisma {
     transfersIn?: StockTransferUpdateManyWithoutDestinationNestedInput
     stockBatches?: StockBatchUpdateManyWithoutCantinaNestedInput
     events?: EventUpdateManyWithoutCantinaNestedInput
+    businessGoals?: BusinessGoalUpdateManyWithoutCantinaNestedInput
   }
 
   export type CantinaUncheckedUpdateWithoutCostsInput = {
@@ -55494,6 +57506,7 @@ export namespace Prisma {
     transfersIn?: StockTransferUncheckedUpdateManyWithoutDestinationNestedInput
     stockBatches?: StockBatchUncheckedUpdateManyWithoutCantinaNestedInput
     events?: EventUncheckedUpdateManyWithoutCantinaNestedInput
+    businessGoals?: BusinessGoalUncheckedUpdateManyWithoutCantinaNestedInput
   }
 
   export type CostCategoryUpsertWithoutCostsInput = {
@@ -55606,6 +57619,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionCreateNestedManyWithoutCompanyInput
     events?: EventCreateNestedManyWithoutCompanyInput
     ivoices?: InvoiceCreateNestedManyWithoutCompanyInput
+    businessGoals?: BusinessGoalCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutEmployeesInput = {
@@ -55644,6 +57658,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionUncheckedCreateNestedManyWithoutCompanyInput
     events?: EventUncheckedCreateNestedManyWithoutCompanyInput
     ivoices?: InvoiceUncheckedCreateNestedManyWithoutCompanyInput
+    businessGoals?: BusinessGoalUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutEmployeesInput = {
@@ -55670,6 +57685,7 @@ export namespace Prisma {
     transfersIn?: StockTransferCreateNestedManyWithoutDestinationInput
     stockBatches?: StockBatchCreateNestedManyWithoutCantinaInput
     events?: EventCreateNestedManyWithoutCantinaInput
+    businessGoals?: BusinessGoalCreateNestedManyWithoutCantinaInput
   }
 
   export type CantinaUncheckedCreateWithoutEmployeesInput = {
@@ -55691,6 +57707,7 @@ export namespace Prisma {
     transfersIn?: StockTransferUncheckedCreateNestedManyWithoutDestinationInput
     stockBatches?: StockBatchUncheckedCreateNestedManyWithoutCantinaInput
     events?: EventUncheckedCreateNestedManyWithoutCantinaInput
+    businessGoals?: BusinessGoalUncheckedCreateNestedManyWithoutCantinaInput
   }
 
   export type CantinaCreateOrConnectWithoutEmployeesInput = {
@@ -55779,6 +57796,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionUpdateManyWithoutCompanyNestedInput
     events?: EventUpdateManyWithoutCompanyNestedInput
     ivoices?: InvoiceUpdateManyWithoutCompanyNestedInput
+    businessGoals?: BusinessGoalUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutEmployeesInput = {
@@ -55817,6 +57835,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionUncheckedUpdateManyWithoutCompanyNestedInput
     events?: EventUncheckedUpdateManyWithoutCompanyNestedInput
     ivoices?: InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
+    businessGoals?: BusinessGoalUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type CantinaUpsertWithoutEmployeesInput = {
@@ -55849,6 +57868,7 @@ export namespace Prisma {
     transfersIn?: StockTransferUpdateManyWithoutDestinationNestedInput
     stockBatches?: StockBatchUpdateManyWithoutCantinaNestedInput
     events?: EventUpdateManyWithoutCantinaNestedInput
+    businessGoals?: BusinessGoalUpdateManyWithoutCantinaNestedInput
   }
 
   export type CantinaUncheckedUpdateWithoutEmployeesInput = {
@@ -55870,6 +57890,7 @@ export namespace Prisma {
     transfersIn?: StockTransferUncheckedUpdateManyWithoutDestinationNestedInput
     stockBatches?: StockBatchUncheckedUpdateManyWithoutCantinaNestedInput
     events?: EventUncheckedUpdateManyWithoutCantinaNestedInput
+    businessGoals?: BusinessGoalUncheckedUpdateManyWithoutCantinaNestedInput
   }
 
   export type SalaryPaymentUpsertWithWhereUniqueWithoutEmployeeInput = {
@@ -55924,6 +57945,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionCreateNestedManyWithoutCompanyInput
     events?: EventCreateNestedManyWithoutCompanyInput
     ivoices?: InvoiceCreateNestedManyWithoutCompanyInput
+    businessGoals?: BusinessGoalCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutSalaryPaymentsInput = {
@@ -55962,6 +57984,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionUncheckedCreateNestedManyWithoutCompanyInput
     events?: EventUncheckedCreateNestedManyWithoutCompanyInput
     ivoices?: InvoiceUncheckedCreateNestedManyWithoutCompanyInput
+    businessGoals?: BusinessGoalUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutSalaryPaymentsInput = {
@@ -56057,6 +58080,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionUpdateManyWithoutCompanyNestedInput
     events?: EventUpdateManyWithoutCompanyNestedInput
     ivoices?: InvoiceUpdateManyWithoutCompanyNestedInput
+    businessGoals?: BusinessGoalUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutSalaryPaymentsInput = {
@@ -56095,6 +58119,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionUncheckedUpdateManyWithoutCompanyNestedInput
     events?: EventUncheckedUpdateManyWithoutCompanyNestedInput
     ivoices?: InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
+    businessGoals?: BusinessGoalUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutSalaryPaymentsInput = {
@@ -56180,6 +58205,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionCreateNestedManyWithoutCompanyInput
     events?: EventCreateNestedManyWithoutCompanyInput
     ivoices?: InvoiceCreateNestedManyWithoutCompanyInput
+    businessGoals?: BusinessGoalCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutFinancesInput = {
@@ -56218,6 +58244,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionUncheckedCreateNestedManyWithoutCompanyInput
     events?: EventUncheckedCreateNestedManyWithoutCompanyInput
     ivoices?: InvoiceUncheckedCreateNestedManyWithoutCompanyInput
+    businessGoals?: BusinessGoalUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutFinancesInput = {
@@ -56346,6 +58373,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionUpdateManyWithoutCompanyNestedInput
     events?: EventUpdateManyWithoutCompanyNestedInput
     ivoices?: InvoiceUpdateManyWithoutCompanyNestedInput
+    businessGoals?: BusinessGoalUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutFinancesInput = {
@@ -56384,6 +58412,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionUncheckedUpdateManyWithoutCompanyNestedInput
     events?: EventUncheckedUpdateManyWithoutCompanyNestedInput
     ivoices?: InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
+    businessGoals?: BusinessGoalUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type UserUpsertWithoutFinanceCreatedInput = {
@@ -56508,6 +58537,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionCreateNestedManyWithoutCompanyInput
     events?: EventCreateNestedManyWithoutCompanyInput
     ivoices?: InvoiceCreateNestedManyWithoutCompanyInput
+    businessGoals?: BusinessGoalCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutNotificationsInput = {
@@ -56546,6 +58576,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionUncheckedCreateNestedManyWithoutCompanyInput
     events?: EventUncheckedCreateNestedManyWithoutCompanyInput
     ivoices?: InvoiceUncheckedCreateNestedManyWithoutCompanyInput
+    businessGoals?: BusinessGoalUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutNotificationsInput = {
@@ -56641,6 +58672,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionUpdateManyWithoutCompanyNestedInput
     events?: EventUpdateManyWithoutCompanyNestedInput
     ivoices?: InvoiceUpdateManyWithoutCompanyNestedInput
+    businessGoals?: BusinessGoalUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutNotificationsInput = {
@@ -56679,6 +58711,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionUncheckedUpdateManyWithoutCompanyNestedInput
     events?: EventUncheckedUpdateManyWithoutCompanyNestedInput
     ivoices?: InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
+    businessGoals?: BusinessGoalUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type UserUpsertWithoutNotificationsInput = {
@@ -56764,6 +58797,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionCreateNestedManyWithoutCompanyInput
     events?: EventCreateNestedManyWithoutCompanyInput
     ivoices?: InvoiceCreateNestedManyWithoutCompanyInput
+    businessGoals?: BusinessGoalCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutFinancialAccountsInput = {
@@ -56802,6 +58836,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionUncheckedCreateNestedManyWithoutCompanyInput
     events?: EventUncheckedCreateNestedManyWithoutCompanyInput
     ivoices?: InvoiceUncheckedCreateNestedManyWithoutCompanyInput
+    businessGoals?: BusinessGoalUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutFinancialAccountsInput = {
@@ -56938,6 +58973,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionUpdateManyWithoutCompanyNestedInput
     events?: EventUpdateManyWithoutCompanyNestedInput
     ivoices?: InvoiceUpdateManyWithoutCompanyNestedInput
+    businessGoals?: BusinessGoalUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutFinancialAccountsInput = {
@@ -56976,6 +59012,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionUncheckedUpdateManyWithoutCompanyNestedInput
     events?: EventUncheckedUpdateManyWithoutCompanyNestedInput
     ivoices?: InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
+    businessGoals?: BusinessGoalUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type FinanceTransactionUpsertWithWhereUniqueWithoutFinancialAccountInput = {
@@ -57046,6 +59083,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionCreateNestedManyWithoutCompanyInput
     events?: EventCreateNestedManyWithoutCompanyInput
     ivoices?: InvoiceCreateNestedManyWithoutCompanyInput
+    businessGoals?: BusinessGoalCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutStockBatchesInput = {
@@ -57084,6 +59122,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionUncheckedCreateNestedManyWithoutCompanyInput
     events?: EventUncheckedCreateNestedManyWithoutCompanyInput
     ivoices?: InvoiceUncheckedCreateNestedManyWithoutCompanyInput
+    businessGoals?: BusinessGoalUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutStockBatchesInput = {
@@ -57163,6 +59202,7 @@ export namespace Prisma {
     employees?: EmployeeCreateNestedManyWithoutCantinaInput
     transfersIn?: StockTransferCreateNestedManyWithoutDestinationInput
     events?: EventCreateNestedManyWithoutCantinaInput
+    businessGoals?: BusinessGoalCreateNestedManyWithoutCantinaInput
   }
 
   export type CantinaUncheckedCreateWithoutStockBatchesInput = {
@@ -57184,6 +59224,7 @@ export namespace Prisma {
     employees?: EmployeeUncheckedCreateNestedManyWithoutCantinaInput
     transfersIn?: StockTransferUncheckedCreateNestedManyWithoutDestinationInput
     events?: EventUncheckedCreateNestedManyWithoutCantinaInput
+    businessGoals?: BusinessGoalUncheckedCreateNestedManyWithoutCantinaInput
   }
 
   export type CantinaCreateOrConnectWithoutStockBatchesInput = {
@@ -57268,6 +59309,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionUpdateManyWithoutCompanyNestedInput
     events?: EventUpdateManyWithoutCompanyNestedInput
     ivoices?: InvoiceUpdateManyWithoutCompanyNestedInput
+    businessGoals?: BusinessGoalUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutStockBatchesInput = {
@@ -57306,6 +59348,7 @@ export namespace Prisma {
     stockBatchConsumptions?: StockBatchConsumptionUncheckedUpdateManyWithoutCompanyNestedInput
     events?: EventUncheckedUpdateManyWithoutCompanyNestedInput
     ivoices?: InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
+    businessGoals?: BusinessGoalUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type ProductUpsertWithoutStockBatchesInput = {
@@ -57397,6 +59440,7 @@ export namespace Prisma {
     employees?: EmployeeUpdateManyWithoutCantinaNestedInput
     transfersIn?: StockTransferUpdateManyWithoutDestinationNestedInput
     events?: EventUpdateManyWithoutCantinaNestedInput
+    businessGoals?: BusinessGoalUpdateManyWithoutCantinaNestedInput
   }
 
   export type CantinaUncheckedUpdateWithoutStockBatchesInput = {
@@ -57418,6 +59462,7 @@ export namespace Prisma {
     employees?: EmployeeUncheckedUpdateManyWithoutCantinaNestedInput
     transfersIn?: StockTransferUncheckedUpdateManyWithoutDestinationNestedInput
     events?: EventUncheckedUpdateManyWithoutCantinaNestedInput
+    businessGoals?: BusinessGoalUncheckedUpdateManyWithoutCantinaNestedInput
   }
 
   export type StockBatchConsumptionUpsertWithWhereUniqueWithoutBatchInput = {
@@ -57472,6 +59517,7 @@ export namespace Prisma {
     stockBatches?: StockBatchCreateNestedManyWithoutCompanyInput
     events?: EventCreateNestedManyWithoutCompanyInput
     ivoices?: InvoiceCreateNestedManyWithoutCompanyInput
+    businessGoals?: BusinessGoalCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutStockBatchConsumptionsInput = {
@@ -57510,6 +59556,7 @@ export namespace Prisma {
     stockBatches?: StockBatchUncheckedCreateNestedManyWithoutCompanyInput
     events?: EventUncheckedCreateNestedManyWithoutCompanyInput
     ivoices?: InvoiceUncheckedCreateNestedManyWithoutCompanyInput
+    businessGoals?: BusinessGoalUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutStockBatchConsumptionsInput = {
@@ -57601,6 +59648,7 @@ export namespace Prisma {
     stockBatches?: StockBatchUpdateManyWithoutCompanyNestedInput
     events?: EventUpdateManyWithoutCompanyNestedInput
     ivoices?: InvoiceUpdateManyWithoutCompanyNestedInput
+    businessGoals?: BusinessGoalUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutStockBatchConsumptionsInput = {
@@ -57639,6 +59687,7 @@ export namespace Prisma {
     stockBatches?: StockBatchUncheckedUpdateManyWithoutCompanyNestedInput
     events?: EventUncheckedUpdateManyWithoutCompanyNestedInput
     ivoices?: InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
+    businessGoals?: BusinessGoalUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type StockBatchUpsertWithoutConsumptionsInput = {
@@ -57720,6 +59769,7 @@ export namespace Prisma {
     stockBatches?: StockBatchCreateNestedManyWithoutCompanyInput
     stockBatchConsumptions?: StockBatchConsumptionCreateNestedManyWithoutCompanyInput
     ivoices?: InvoiceCreateNestedManyWithoutCompanyInput
+    businessGoals?: BusinessGoalCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutEventsInput = {
@@ -57758,6 +59808,7 @@ export namespace Prisma {
     stockBatches?: StockBatchUncheckedCreateNestedManyWithoutCompanyInput
     stockBatchConsumptions?: StockBatchConsumptionUncheckedCreateNestedManyWithoutCompanyInput
     ivoices?: InvoiceUncheckedCreateNestedManyWithoutCompanyInput
+    businessGoals?: BusinessGoalUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutEventsInput = {
@@ -57784,6 +59835,7 @@ export namespace Prisma {
     employees?: EmployeeCreateNestedManyWithoutCantinaInput
     transfersIn?: StockTransferCreateNestedManyWithoutDestinationInput
     stockBatches?: StockBatchCreateNestedManyWithoutCantinaInput
+    businessGoals?: BusinessGoalCreateNestedManyWithoutCantinaInput
   }
 
   export type CantinaUncheckedCreateWithoutEventsInput = {
@@ -57805,6 +59857,7 @@ export namespace Prisma {
     employees?: EmployeeUncheckedCreateNestedManyWithoutCantinaInput
     transfersIn?: StockTransferUncheckedCreateNestedManyWithoutDestinationInput
     stockBatches?: StockBatchUncheckedCreateNestedManyWithoutCantinaInput
+    businessGoals?: BusinessGoalUncheckedCreateNestedManyWithoutCantinaInput
   }
 
   export type CantinaCreateOrConnectWithoutEventsInput = {
@@ -57859,6 +59912,7 @@ export namespace Prisma {
     stockBatches?: StockBatchUpdateManyWithoutCompanyNestedInput
     stockBatchConsumptions?: StockBatchConsumptionUpdateManyWithoutCompanyNestedInput
     ivoices?: InvoiceUpdateManyWithoutCompanyNestedInput
+    businessGoals?: BusinessGoalUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutEventsInput = {
@@ -57897,6 +59951,7 @@ export namespace Prisma {
     stockBatches?: StockBatchUncheckedUpdateManyWithoutCompanyNestedInput
     stockBatchConsumptions?: StockBatchConsumptionUncheckedUpdateManyWithoutCompanyNestedInput
     ivoices?: InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
+    businessGoals?: BusinessGoalUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type CantinaUpsertWithoutEventsInput = {
@@ -57929,6 +59984,7 @@ export namespace Prisma {
     employees?: EmployeeUpdateManyWithoutCantinaNestedInput
     transfersIn?: StockTransferUpdateManyWithoutDestinationNestedInput
     stockBatches?: StockBatchUpdateManyWithoutCantinaNestedInput
+    businessGoals?: BusinessGoalUpdateManyWithoutCantinaNestedInput
   }
 
   export type CantinaUncheckedUpdateWithoutEventsInput = {
@@ -57950,6 +60006,7 @@ export namespace Prisma {
     employees?: EmployeeUncheckedUpdateManyWithoutCantinaNestedInput
     transfersIn?: StockTransferUncheckedUpdateManyWithoutDestinationNestedInput
     stockBatches?: StockBatchUncheckedUpdateManyWithoutCantinaNestedInput
+    businessGoals?: BusinessGoalUncheckedUpdateManyWithoutCantinaNestedInput
   }
 
   export type CompanyCreateWithoutIvoicesInput = {
@@ -57988,6 +60045,7 @@ export namespace Prisma {
     stockBatches?: StockBatchCreateNestedManyWithoutCompanyInput
     stockBatchConsumptions?: StockBatchConsumptionCreateNestedManyWithoutCompanyInput
     events?: EventCreateNestedManyWithoutCompanyInput
+    businessGoals?: BusinessGoalCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutIvoicesInput = {
@@ -58026,6 +60084,7 @@ export namespace Prisma {
     stockBatches?: StockBatchUncheckedCreateNestedManyWithoutCompanyInput
     stockBatchConsumptions?: StockBatchConsumptionUncheckedCreateNestedManyWithoutCompanyInput
     events?: EventUncheckedCreateNestedManyWithoutCompanyInput
+    businessGoals?: BusinessGoalUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutIvoicesInput = {
@@ -58127,6 +60186,7 @@ export namespace Prisma {
     stockBatches?: StockBatchUpdateManyWithoutCompanyNestedInput
     stockBatchConsumptions?: StockBatchConsumptionUpdateManyWithoutCompanyNestedInput
     events?: EventUpdateManyWithoutCompanyNestedInput
+    businessGoals?: BusinessGoalUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutIvoicesInput = {
@@ -58165,6 +60225,7 @@ export namespace Prisma {
     stockBatches?: StockBatchUncheckedUpdateManyWithoutCompanyNestedInput
     stockBatchConsumptions?: StockBatchConsumptionUncheckedUpdateManyWithoutCompanyNestedInput
     events?: EventUncheckedUpdateManyWithoutCompanyNestedInput
+    businessGoals?: BusinessGoalUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type SaleUpsertWithoutIvoicesInput = {
@@ -58218,6 +60279,282 @@ export namespace Prisma {
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     items?: SaleItemUncheckedUpdateManyWithoutSaleNestedInput
+  }
+
+  export type CompanyCreateWithoutBusinessGoalsInput = {
+    id?: string
+    name: string
+    slug: string
+    recoveryEmail: string
+    recoveryPhone?: string | null
+    country: string
+    currency: string
+    language?: string
+    taxId?: string | null
+    address?: string | null
+    logoUrl?: string | null
+    status?: $Enums.Status
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    users?: UserCreateNestedManyWithoutCompanyInput
+    cantinas?: CantinaCreateNestedManyWithoutCompanyInput
+    products?: ProductCreateNestedManyWithoutCompanyInput
+    categories?: CategoryCreateNestedManyWithoutCompanyInput
+    costCategories?: CostCategoryCreateNestedManyWithoutCompanyInput
+    suppliers?: SupplierCreateNestedManyWithoutCompanyInput
+    purchases?: PurchaseCreateNestedManyWithoutCompanyInput
+    centralStocks?: CentralStockCreateNestedManyWithoutCompanyInput
+    cantinaStocks?: CantinaStockCreateNestedManyWithoutCompanyInput
+    transfers?: StockTransferCreateNestedManyWithoutCompanyInput
+    stockMovements?: StockMovementCreateNestedManyWithoutCompanyInput
+    sales?: SaleCreateNestedManyWithoutCompanyInput
+    costs?: CostCreateNestedManyWithoutCompanyInput
+    employees?: EmployeeCreateNestedManyWithoutCompanyInput
+    salaryPayments?: SalaryPaymentCreateNestedManyWithoutCompanyInput
+    finances?: FinanceTransactionCreateNestedManyWithoutCompanyInput
+    notifications?: NotificationCreateNestedManyWithoutCompanyInput
+    financialAccounts?: FinancialAccountCreateNestedManyWithoutCompanyInput
+    stockBatches?: StockBatchCreateNestedManyWithoutCompanyInput
+    stockBatchConsumptions?: StockBatchConsumptionCreateNestedManyWithoutCompanyInput
+    events?: EventCreateNestedManyWithoutCompanyInput
+    ivoices?: InvoiceCreateNestedManyWithoutCompanyInput
+  }
+
+  export type CompanyUncheckedCreateWithoutBusinessGoalsInput = {
+    id?: string
+    name: string
+    slug: string
+    recoveryEmail: string
+    recoveryPhone?: string | null
+    country: string
+    currency: string
+    language?: string
+    taxId?: string | null
+    address?: string | null
+    logoUrl?: string | null
+    status?: $Enums.Status
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    users?: UserUncheckedCreateNestedManyWithoutCompanyInput
+    cantinas?: CantinaUncheckedCreateNestedManyWithoutCompanyInput
+    products?: ProductUncheckedCreateNestedManyWithoutCompanyInput
+    categories?: CategoryUncheckedCreateNestedManyWithoutCompanyInput
+    costCategories?: CostCategoryUncheckedCreateNestedManyWithoutCompanyInput
+    suppliers?: SupplierUncheckedCreateNestedManyWithoutCompanyInput
+    purchases?: PurchaseUncheckedCreateNestedManyWithoutCompanyInput
+    centralStocks?: CentralStockUncheckedCreateNestedManyWithoutCompanyInput
+    cantinaStocks?: CantinaStockUncheckedCreateNestedManyWithoutCompanyInput
+    transfers?: StockTransferUncheckedCreateNestedManyWithoutCompanyInput
+    stockMovements?: StockMovementUncheckedCreateNestedManyWithoutCompanyInput
+    sales?: SaleUncheckedCreateNestedManyWithoutCompanyInput
+    costs?: CostUncheckedCreateNestedManyWithoutCompanyInput
+    employees?: EmployeeUncheckedCreateNestedManyWithoutCompanyInput
+    salaryPayments?: SalaryPaymentUncheckedCreateNestedManyWithoutCompanyInput
+    finances?: FinanceTransactionUncheckedCreateNestedManyWithoutCompanyInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutCompanyInput
+    financialAccounts?: FinancialAccountUncheckedCreateNestedManyWithoutCompanyInput
+    stockBatches?: StockBatchUncheckedCreateNestedManyWithoutCompanyInput
+    stockBatchConsumptions?: StockBatchConsumptionUncheckedCreateNestedManyWithoutCompanyInput
+    events?: EventUncheckedCreateNestedManyWithoutCompanyInput
+    ivoices?: InvoiceUncheckedCreateNestedManyWithoutCompanyInput
+  }
+
+  export type CompanyCreateOrConnectWithoutBusinessGoalsInput = {
+    where: CompanyWhereUniqueInput
+    create: XOR<CompanyCreateWithoutBusinessGoalsInput, CompanyUncheckedCreateWithoutBusinessGoalsInput>
+  }
+
+  export type CantinaCreateWithoutBusinessGoalsInput = {
+    id?: string
+    code: string
+    name: string
+    location?: string | null
+    openingDate?: Date | string | null
+    openingCash?: Decimal | DecimalJsLike | number | string
+    availableMachines?: string | null
+    status?: $Enums.Status
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    company: CompanyCreateNestedOneWithoutCantinasInput
+    user?: UserCreateNestedOneWithoutCantinaInput
+    cantinaStocks?: CantinaStockCreateNestedManyWithoutCantinaInput
+    sales?: SaleCreateNestedManyWithoutCantinaInput
+    costs?: CostCreateNestedManyWithoutCantinaInput
+    employees?: EmployeeCreateNestedManyWithoutCantinaInput
+    transfersIn?: StockTransferCreateNestedManyWithoutDestinationInput
+    stockBatches?: StockBatchCreateNestedManyWithoutCantinaInput
+    events?: EventCreateNestedManyWithoutCantinaInput
+  }
+
+  export type CantinaUncheckedCreateWithoutBusinessGoalsInput = {
+    id?: string
+    companyId: string
+    code: string
+    name: string
+    location?: string | null
+    openingDate?: Date | string | null
+    openingCash?: Decimal | DecimalJsLike | number | string
+    availableMachines?: string | null
+    status?: $Enums.Status
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    user?: UserUncheckedCreateNestedOneWithoutCantinaInput
+    cantinaStocks?: CantinaStockUncheckedCreateNestedManyWithoutCantinaInput
+    sales?: SaleUncheckedCreateNestedManyWithoutCantinaInput
+    costs?: CostUncheckedCreateNestedManyWithoutCantinaInput
+    employees?: EmployeeUncheckedCreateNestedManyWithoutCantinaInput
+    transfersIn?: StockTransferUncheckedCreateNestedManyWithoutDestinationInput
+    stockBatches?: StockBatchUncheckedCreateNestedManyWithoutCantinaInput
+    events?: EventUncheckedCreateNestedManyWithoutCantinaInput
+  }
+
+  export type CantinaCreateOrConnectWithoutBusinessGoalsInput = {
+    where: CantinaWhereUniqueInput
+    create: XOR<CantinaCreateWithoutBusinessGoalsInput, CantinaUncheckedCreateWithoutBusinessGoalsInput>
+  }
+
+  export type CompanyUpsertWithoutBusinessGoalsInput = {
+    update: XOR<CompanyUpdateWithoutBusinessGoalsInput, CompanyUncheckedUpdateWithoutBusinessGoalsInput>
+    create: XOR<CompanyCreateWithoutBusinessGoalsInput, CompanyUncheckedCreateWithoutBusinessGoalsInput>
+    where?: CompanyWhereInput
+  }
+
+  export type CompanyUpdateToOneWithWhereWithoutBusinessGoalsInput = {
+    where?: CompanyWhereInput
+    data: XOR<CompanyUpdateWithoutBusinessGoalsInput, CompanyUncheckedUpdateWithoutBusinessGoalsInput>
+  }
+
+  export type CompanyUpdateWithoutBusinessGoalsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    recoveryEmail?: StringFieldUpdateOperationsInput | string
+    recoveryPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    country?: StringFieldUpdateOperationsInput | string
+    currency?: StringFieldUpdateOperationsInput | string
+    language?: StringFieldUpdateOperationsInput | string
+    taxId?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    logoUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumStatusFieldUpdateOperationsInput | $Enums.Status
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUpdateManyWithoutCompanyNestedInput
+    cantinas?: CantinaUpdateManyWithoutCompanyNestedInput
+    products?: ProductUpdateManyWithoutCompanyNestedInput
+    categories?: CategoryUpdateManyWithoutCompanyNestedInput
+    costCategories?: CostCategoryUpdateManyWithoutCompanyNestedInput
+    suppliers?: SupplierUpdateManyWithoutCompanyNestedInput
+    purchases?: PurchaseUpdateManyWithoutCompanyNestedInput
+    centralStocks?: CentralStockUpdateManyWithoutCompanyNestedInput
+    cantinaStocks?: CantinaStockUpdateManyWithoutCompanyNestedInput
+    transfers?: StockTransferUpdateManyWithoutCompanyNestedInput
+    stockMovements?: StockMovementUpdateManyWithoutCompanyNestedInput
+    sales?: SaleUpdateManyWithoutCompanyNestedInput
+    costs?: CostUpdateManyWithoutCompanyNestedInput
+    employees?: EmployeeUpdateManyWithoutCompanyNestedInput
+    salaryPayments?: SalaryPaymentUpdateManyWithoutCompanyNestedInput
+    finances?: FinanceTransactionUpdateManyWithoutCompanyNestedInput
+    notifications?: NotificationUpdateManyWithoutCompanyNestedInput
+    financialAccounts?: FinancialAccountUpdateManyWithoutCompanyNestedInput
+    stockBatches?: StockBatchUpdateManyWithoutCompanyNestedInput
+    stockBatchConsumptions?: StockBatchConsumptionUpdateManyWithoutCompanyNestedInput
+    events?: EventUpdateManyWithoutCompanyNestedInput
+    ivoices?: InvoiceUpdateManyWithoutCompanyNestedInput
+  }
+
+  export type CompanyUncheckedUpdateWithoutBusinessGoalsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    recoveryEmail?: StringFieldUpdateOperationsInput | string
+    recoveryPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    country?: StringFieldUpdateOperationsInput | string
+    currency?: StringFieldUpdateOperationsInput | string
+    language?: StringFieldUpdateOperationsInput | string
+    taxId?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    logoUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumStatusFieldUpdateOperationsInput | $Enums.Status
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUncheckedUpdateManyWithoutCompanyNestedInput
+    cantinas?: CantinaUncheckedUpdateManyWithoutCompanyNestedInput
+    products?: ProductUncheckedUpdateManyWithoutCompanyNestedInput
+    categories?: CategoryUncheckedUpdateManyWithoutCompanyNestedInput
+    costCategories?: CostCategoryUncheckedUpdateManyWithoutCompanyNestedInput
+    suppliers?: SupplierUncheckedUpdateManyWithoutCompanyNestedInput
+    purchases?: PurchaseUncheckedUpdateManyWithoutCompanyNestedInput
+    centralStocks?: CentralStockUncheckedUpdateManyWithoutCompanyNestedInput
+    cantinaStocks?: CantinaStockUncheckedUpdateManyWithoutCompanyNestedInput
+    transfers?: StockTransferUncheckedUpdateManyWithoutCompanyNestedInput
+    stockMovements?: StockMovementUncheckedUpdateManyWithoutCompanyNestedInput
+    sales?: SaleUncheckedUpdateManyWithoutCompanyNestedInput
+    costs?: CostUncheckedUpdateManyWithoutCompanyNestedInput
+    employees?: EmployeeUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryPayments?: SalaryPaymentUncheckedUpdateManyWithoutCompanyNestedInput
+    finances?: FinanceTransactionUncheckedUpdateManyWithoutCompanyNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutCompanyNestedInput
+    financialAccounts?: FinancialAccountUncheckedUpdateManyWithoutCompanyNestedInput
+    stockBatches?: StockBatchUncheckedUpdateManyWithoutCompanyNestedInput
+    stockBatchConsumptions?: StockBatchConsumptionUncheckedUpdateManyWithoutCompanyNestedInput
+    events?: EventUncheckedUpdateManyWithoutCompanyNestedInput
+    ivoices?: InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
+  }
+
+  export type CantinaUpsertWithoutBusinessGoalsInput = {
+    update: XOR<CantinaUpdateWithoutBusinessGoalsInput, CantinaUncheckedUpdateWithoutBusinessGoalsInput>
+    create: XOR<CantinaCreateWithoutBusinessGoalsInput, CantinaUncheckedCreateWithoutBusinessGoalsInput>
+    where?: CantinaWhereInput
+  }
+
+  export type CantinaUpdateToOneWithWhereWithoutBusinessGoalsInput = {
+    where?: CantinaWhereInput
+    data: XOR<CantinaUpdateWithoutBusinessGoalsInput, CantinaUncheckedUpdateWithoutBusinessGoalsInput>
+  }
+
+  export type CantinaUpdateWithoutBusinessGoalsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    code?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    location?: NullableStringFieldUpdateOperationsInput | string | null
+    openingDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    openingCash?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    availableMachines?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumStatusFieldUpdateOperationsInput | $Enums.Status
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    company?: CompanyUpdateOneRequiredWithoutCantinasNestedInput
+    user?: UserUpdateOneWithoutCantinaNestedInput
+    cantinaStocks?: CantinaStockUpdateManyWithoutCantinaNestedInput
+    sales?: SaleUpdateManyWithoutCantinaNestedInput
+    costs?: CostUpdateManyWithoutCantinaNestedInput
+    employees?: EmployeeUpdateManyWithoutCantinaNestedInput
+    transfersIn?: StockTransferUpdateManyWithoutDestinationNestedInput
+    stockBatches?: StockBatchUpdateManyWithoutCantinaNestedInput
+    events?: EventUpdateManyWithoutCantinaNestedInput
+  }
+
+  export type CantinaUncheckedUpdateWithoutBusinessGoalsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    code?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    location?: NullableStringFieldUpdateOperationsInput | string | null
+    openingDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    openingCash?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    availableMachines?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumStatusFieldUpdateOperationsInput | $Enums.Status
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUncheckedUpdateOneWithoutCantinaNestedInput
+    cantinaStocks?: CantinaStockUncheckedUpdateManyWithoutCantinaNestedInput
+    sales?: SaleUncheckedUpdateManyWithoutCantinaNestedInput
+    costs?: CostUncheckedUpdateManyWithoutCantinaNestedInput
+    employees?: EmployeeUncheckedUpdateManyWithoutCantinaNestedInput
+    transfersIn?: StockTransferUncheckedUpdateManyWithoutDestinationNestedInput
+    stockBatches?: StockBatchUncheckedUpdateManyWithoutCantinaNestedInput
+    events?: EventUncheckedUpdateManyWithoutCantinaNestedInput
   }
 
   export type UserCreateManyCompanyInput = {
@@ -58509,6 +60846,19 @@ export namespace Prisma {
     createdAt?: Date | string
   }
 
+  export type BusinessGoalCreateManyCompanyInput = {
+    id?: string
+    cantinaId: string
+    metric: string
+    type: string
+    year: number
+    scope?: string | null
+    month?: number | null
+    value: Decimal | DecimalJsLike | number | string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
   export type UserUpdateWithoutCompanyInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
@@ -58577,6 +60927,7 @@ export namespace Prisma {
     transfersIn?: StockTransferUpdateManyWithoutDestinationNestedInput
     stockBatches?: StockBatchUpdateManyWithoutCantinaNestedInput
     events?: EventUpdateManyWithoutCantinaNestedInput
+    businessGoals?: BusinessGoalUpdateManyWithoutCantinaNestedInput
   }
 
   export type CantinaUncheckedUpdateWithoutCompanyInput = {
@@ -58598,6 +60949,7 @@ export namespace Prisma {
     transfersIn?: StockTransferUncheckedUpdateManyWithoutDestinationNestedInput
     stockBatches?: StockBatchUncheckedUpdateManyWithoutCantinaNestedInput
     events?: EventUncheckedUpdateManyWithoutCantinaNestedInput
+    businessGoals?: BusinessGoalUncheckedUpdateManyWithoutCantinaNestedInput
   }
 
   export type CantinaUncheckedUpdateManyWithoutCompanyInput = {
@@ -59440,6 +61792,45 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type BusinessGoalUpdateWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    metric?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    year?: IntFieldUpdateOperationsInput | number
+    scope?: NullableStringFieldUpdateOperationsInput | string | null
+    month?: NullableIntFieldUpdateOperationsInput | number | null
+    value?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    cantina?: CantinaUpdateOneRequiredWithoutBusinessGoalsNestedInput
+  }
+
+  export type BusinessGoalUncheckedUpdateWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    cantinaId?: StringFieldUpdateOperationsInput | string
+    metric?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    year?: IntFieldUpdateOperationsInput | number
+    scope?: NullableStringFieldUpdateOperationsInput | string | null
+    month?: NullableIntFieldUpdateOperationsInput | number | null
+    value?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type BusinessGoalUncheckedUpdateManyWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    cantinaId?: StringFieldUpdateOperationsInput | string
+    metric?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    year?: IntFieldUpdateOperationsInput | number
+    scope?: NullableStringFieldUpdateOperationsInput | string | null
+    month?: NullableIntFieldUpdateOperationsInput | number | null
+    value?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type SaleCreateManyUserInput = {
     id?: string
     companyId: string
@@ -59819,6 +62210,19 @@ export namespace Prisma {
     color?: string
   }
 
+  export type BusinessGoalCreateManyCantinaInput = {
+    id?: string
+    companyId: string
+    metric: string
+    type: string
+    year: number
+    scope?: string | null
+    month?: number | null
+    value: Decimal | DecimalJsLike | number | string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
   export type CantinaStockUpdateWithoutCantinaInput = {
     id?: StringFieldUpdateOperationsInput | string
     quantity?: IntFieldUpdateOperationsInput | number
@@ -60142,6 +62546,45 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     color?: StringFieldUpdateOperationsInput | string
+  }
+
+  export type BusinessGoalUpdateWithoutCantinaInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    metric?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    year?: IntFieldUpdateOperationsInput | number
+    scope?: NullableStringFieldUpdateOperationsInput | string | null
+    month?: NullableIntFieldUpdateOperationsInput | number | null
+    value?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    company?: CompanyUpdateOneRequiredWithoutBusinessGoalsNestedInput
+  }
+
+  export type BusinessGoalUncheckedUpdateWithoutCantinaInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    metric?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    year?: IntFieldUpdateOperationsInput | number
+    scope?: NullableStringFieldUpdateOperationsInput | string | null
+    month?: NullableIntFieldUpdateOperationsInput | number | null
+    value?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type BusinessGoalUncheckedUpdateManyWithoutCantinaInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    metric?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    year?: IntFieldUpdateOperationsInput | number
+    scope?: NullableStringFieldUpdateOperationsInput | string | null
+    month?: NullableIntFieldUpdateOperationsInput | number | null
+    value?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type ProductCreateManyCategoryInput = {

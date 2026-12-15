@@ -205,6 +205,7 @@ model Company {
   stockBatchConsumptions StockBatchConsumption[]
   events                 Event[]
   ivoices                Invoice[]
+  businessGoals          BusinessGoal[]
 
   @@index([slug])
 }
@@ -270,6 +271,7 @@ model Cantina {
   transfersIn   StockTransfer[] @relation("DestinationCantina")
   stockBatches  StockBatch[]
   events        Event[]
+  businessGoals BusinessGoal[]
 
   @@unique([companyId, code])
   @@index([companyId])
@@ -913,4 +915,29 @@ model Invoice {
 
   @@index([companyId])
   @@index([saleId])
+}
+
+model BusinessGoal {
+  id        String @id @default(cuid())
+  companyId String
+  cantinaId String
+
+  metric String
+  type   String
+
+  year  Int
+  scope String?
+  month Int?
+
+  value Decimal @db.Decimal(15, 2)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  cantina Cantina @relation(fields: [cantinaId], references: [id], onDelete: Cascade)
+
+  @@unique([companyId, cantinaId, metric])
+  @@index([companyId])
+  @@index([cantinaId])
 }

@@ -164,6 +164,32 @@ type CostsApiResponse = {
   message?: string;
 };
 
+type StoredGoal = {
+  type: GoalType;
+  year: number;
+  scope: MonthlyScope | null;
+  month: number | null;
+  value: number;
+};
+
+type GoalsApiResponse = {
+  cantina?: {
+    id: string;
+    name: string;
+    code: string;
+  };
+  goals?: Record<Metric, StoredGoal | null>;
+  message?: string;
+};
+
+type SaveGoalApiResponse = {
+  success?: boolean;
+  goal?: StoredGoal & {
+    metric: Metric;
+  };
+  message?: string;
+};
+
 /*
  * ============================================================
  * CONSTANTS
@@ -235,6 +261,70 @@ const DEFAULT_GOALS: Goals = {
   },
 };
 
+const METRICS: Metric[] = [
+  "sales",
+  "costs",
+  "profit",
+];
+
+function normalizeStoredGoal(
+  goal: StoredGoal | null | undefined
+): BusinessGoal | null {
+  if (!goal) {
+    return null;
+  }
+
+  const year =
+    Number(goal.year);
+
+  const value =
+    Math.max(
+      0,
+      Number(
+        goal.value || 0
+      )
+    );
+
+  if (
+    goal.type ===
+    "annual"
+  ) {
+    return {
+      type: "annual",
+      year,
+      value,
+    };
+  }
+
+  const scope: MonthlyScope =
+    goal.scope ===
+    "specific"
+      ? "specific"
+      : "all";
+
+  const parsedMonth =
+    Number(
+      goal.month
+    );
+
+  const month =
+    Number.isInteger(
+      parsedMonth
+    ) &&
+    parsedMonth >= 1 &&
+    parsedMonth <= 12
+      ? parsedMonth
+      : CURRENT_MONTH;
+
+  return {
+    type: "monthly",
+    year,
+    scope,
+    month,
+    value,
+  };
+}
+
 /*
  * ============================================================
  * MAIN
@@ -300,6 +390,12 @@ function GoalsWorkspace() {
   const [
     loading,
     setLoading,
+  ] =
+    useState(true);
+
+  const [
+    goalsLoading,
+    setGoalsLoading,
   ] =
     useState(true);
 
@@ -656,37 +752,248 @@ function GoalsWorkspace() {
    * ==========================================================
    * LOAD SAVED GOALS
    * ==========================================================
+   *
+   * Fonte principal: PostgreSQL / Supabase através da API.
+   *
+   * O localStorage é usado apenas uma vez como migração
+   * das metas antigas que existiam antes desta versão.
    */
 
-  useEffect(() => {
-    const timeout =
-      window.setTimeout(
-        () => {
+  const loadSavedGoals =
+    useCallback(
+      async () => {
+        if (!cantinaId) {
+          setGoalsLoading(
+            false
+          );
+
+          return;
+        }
+
+        setGoalsLoading(
+          true
+        );
+
+        try {
+          const response =
+            await fetch(
+              `/api/conseil-gestion/metas?cantinaId=${encodeURIComponent(
+                cantinaId
+              )}`,
+              {
+                cache:
+                  "no-store",
+              }
+            );
+
+          const json =
+            (await response.json()) as GoalsApiResponse;
+
+          if (!response.ok) {
+            throw new Error(
+              json.message ||
+                "Erro ao carregar as metas."
+            );
+          }
+
+          let localGoals:
+            | Goals
+            | null = null;
+
           try {
             const saved =
               window.localStorage.getItem(
                 storageKey
               );
 
-            if (!saved) {
-              return;
+            if (saved) {
+              localGoals =
+                JSON.parse(
+                  saved
+                ) as Goals;
+            }
+          } catch {
+            localGoals =
+              null;
+          }
+
+          const merged: Goals = {
+            ...DEFAULT_GOALS,
+          };
+
+          const metricsToMigrate:
+            Metric[] = [];
+
+          for (
+            const metric
+            of METRICS
+          ) {
+            const serverGoal =
+              normalizeStoredGoal(
+                json.goals?.[
+                  metric
+                ]
+              );
+
+            if (serverGoal) {
+              merged[metric] =
+                serverGoal;
+
+              continue;
             }
 
-            const parsed =
-              JSON.parse(
-                saved
-              ) as Goals;
+            const localGoal =
+              localGoals?.[
+                metric
+              ];
 
-            setGoals(
-              parsed
-            );
+            if (localGoal) {
+              merged[metric] =
+                localGoal;
 
-            setDraftGoals(
-              parsed
+              metricsToMigrate.push(
+                metric
+              );
+            }
+          }
+
+          setGoals(
+            merged
+          );
+
+          setDraftGoals(
+            merged
+          );
+
+          /*
+           * Migração automática das antigas metas locais.
+           *
+           * Só enviamos para a BD os indicadores que ainda
+           * não existem no servidor. Nunca substituímos uma
+           * meta que já esteja guardada na BD por uma cópia
+           * antiga do navegador.
+           */
+          if (
+            localGoals &&
+            metricsToMigrate.length >
+              0
+          ) {
+            const results =
+              await Promise.all(
+                metricsToMigrate.map(
+                  async (
+                    metric
+                  ) => {
+                    const migrateResponse =
+                      await fetch(
+                        "/api/conseil-gestion/metas",
+                        {
+                          method:
+                            "PUT",
+
+                          headers: {
+                            "Content-Type":
+                              "application/json",
+                          },
+
+                          body:
+                            JSON.stringify({
+                              cantinaId,
+                              metric,
+                              goal:
+                                localGoals?.[
+                                  metric
+                                ],
+                            }),
+                        }
+                      );
+
+                    return migrateResponse.ok;
+                  }
+                )
+              );
+
+            if (
+              results.every(
+                Boolean
+              )
+            ) {
+              window.localStorage.removeItem(
+                storageKey
+              );
+            } else {
+              setError(
+                "As metas locais foram carregadas, mas algumas ainda não foram sincronizadas com a base de dados."
+              );
+            }
+          } else if (
+            localGoals
+          ) {
+            /*
+             * Já existem metas no servidor.
+             * A cópia antiga local deixa de ser necessária.
+             */
+            window.localStorage.removeItem(
+              storageKey
             );
+          }
+        } catch (
+          error
+        ) {
+          console.error(
+            error
+          );
+
+          /*
+           * Se a API falhar, ainda tentamos usar a cópia
+           * local antiga para não esconder dados do utilizador.
+           */
+          try {
+            const saved =
+              window.localStorage.getItem(
+                storageKey
+              );
+
+            if (saved) {
+              const parsed =
+                JSON.parse(
+                  saved
+                ) as Goals;
+
+              setGoals(
+                parsed
+              );
+
+              setDraftGoals(
+                parsed
+              );
+            }
           } catch {
             // mantém defaults
           }
+
+          setError(
+            error instanceof Error
+              ? error.message
+              : "Não foi possível carregar as metas guardadas."
+          );
+        } finally {
+          setGoalsLoading(
+            false
+          );
+        }
+      },
+      [
+        cantinaId,
+        storageKey,
+      ]
+    );
+
+  useEffect(() => {
+    const timeout =
+      window.setTimeout(
+        () => {
+          void loadSavedGoals();
         },
         0
       );
@@ -696,7 +1003,7 @@ function GoalsWorkspace() {
         timeout
       );
   }, [
-    storageKey,
+    loadSavedGoals,
   ]);
 
   /*
@@ -815,7 +1122,7 @@ function GoalsWorkspace() {
    * ==========================================================
    */
 
-  function saveGoal() {
+  async function saveGoal() {
     const current =
       draftGoals[
         selectedMetric
@@ -863,31 +1170,84 @@ function GoalsWorkspace() {
               ),
           };
 
-    const updated: Goals = {
-      ...goals,
+    try {
+      const response =
+        await fetch(
+          "/api/conseil-gestion/metas",
+          {
+            method:
+              "PUT",
 
-      [selectedMetric]:
-        normalized,
-    };
+            headers: {
+              "Content-Type":
+                "application/json",
+            },
 
-    setGoals(
-      updated
-    );
+            body:
+              JSON.stringify({
+                cantinaId,
+                metric:
+                  selectedMetric,
+                goal:
+                  normalized,
+              }),
+          }
+        );
 
-    setDraftGoals(
-      updated
-    );
+      const json =
+        (await response.json()) as SaveGoalApiResponse;
 
-    window.localStorage.setItem(
-      storageKey,
-      JSON.stringify(
+      if (!response.ok) {
+        throw new Error(
+          json.message ||
+            "Não foi possível guardar a meta."
+        );
+      }
+
+      const updated: Goals = {
+        ...goals,
+
+        [selectedMetric]:
+          normalized,
+      };
+
+      setGoals(
         updated
-      )
-    );
+      );
 
-    setEditing(
-      false
-    );
+      setDraftGoals(
+        updated
+      );
+
+      /*
+       * A partir deste momento a BD é a única fonte
+       * persistente. Eliminamos qualquer cópia antiga
+       * do navegador para evitar dados desatualizados.
+       */
+      window.localStorage.removeItem(
+        storageKey
+      );
+
+      setError(
+        ""
+      );
+
+      setEditing(
+        false
+      );
+    } catch (
+      error
+    ) {
+      console.error(
+        error
+      );
+
+      setError(
+        error instanceof Error
+          ? error.message
+          : "Não foi possível guardar a meta."
+      );
+    }
   }
 
   /*
@@ -1519,7 +1879,8 @@ function GoalsWorkspace() {
         </div>
       )}
 
-      {loading ? (
+      {loading ||
+      goalsLoading ? (
         <div
           className="
             mt-4

@@ -21,6 +21,143 @@ const MONTHS = [
   "Dez",
 ];
 
+/*
+ * ============================================================
+ * HELPERS
+ * ============================================================
+ */
+
+/*
+ * Normaliza nomes de categorias para podermos
+ * excluir categorias fixas/stock mesmo que existam
+ * pequenas diferenças de acentos ou capitalização.
+ */
+function normalizeCategoryName(
+  value: string
+) {
+  return value
+    .normalize("NFD")
+    .replace(
+      /[\u0300-\u036f]/g,
+      ""
+    )
+    .trim()
+    .toLowerCase();
+}
+
+/*
+ * Categorias que NÃO entram na meta de custos variáveis.
+ *
+ * A compra da mercadoria representa aquisição de stock,
+ * e não custo variável operacional da meta.
+ *
+ * Renda, salários e equivalentes são custos fixos.
+ */
+function isExcludedCategory(
+  categoryName: string
+) {
+  const name =
+    normalizeCategoryName(
+      categoryName
+    );
+
+  /*
+   * ==========================================================
+   * MERCADORIA / STOCK
+   * ==========================================================
+   */
+
+  if (
+    name ===
+      "compra de mercadoria" ||
+    name ===
+      "compra de mercadorias" ||
+    name ===
+      "mercadoria" ||
+    name ===
+      "mercadorias"
+  ) {
+    return true;
+  }
+
+  /*
+   * ==========================================================
+   * SALÁRIOS
+   * ==========================================================
+   */
+
+  if (
+    name ===
+      "salario" ||
+    name ===
+      "salarios" ||
+    name ===
+      "ordenado" ||
+    name ===
+      "ordenados"
+  ) {
+    return true;
+  }
+
+  /*
+   * ==========================================================
+   * RENDA / ALUGUER
+   * ==========================================================
+   */
+
+  if (
+    name ===
+      "renda" ||
+    name ===
+      "rendas" ||
+    name ===
+      "aluguer" ||
+    name ===
+      "aluguel" ||
+    name ===
+      "arrendamento"
+  ) {
+    return true;
+  }
+
+  /*
+   * ==========================================================
+   * CUSTOS FIXOS EXPLICITAMENTE IDENTIFICADOS
+   * ==========================================================
+   */
+
+  if (
+    name.includes(
+      "custo fixo"
+    ) ||
+    name.includes(
+      "custos fixos"
+    )
+  ) {
+    return true;
+  }
+
+  return false;
+}
+
+/*
+ * ============================================================
+ * GET
+ * ============================================================
+ *
+ * GET:
+ *
+ * /api/conseil-gestion/metas/costs
+ * ?cantinaId=...
+ * &year=2026
+ *
+ * Opcional:
+ *
+ * &month=11
+ *
+ * ============================================================
+ */
+
 export async function GET(
   request: NextRequest
 ) {
@@ -32,20 +169,34 @@ export async function GET(
       request.nextUrl.searchParams;
 
     const cantinaId =
-      params.get("cantinaId") || "";
+      params.get(
+        "cantinaId"
+      ) || "";
 
     const year =
       Number(
-        params.get("year")
+        params.get(
+          "year"
+        )
       );
 
     const rawMonth =
-      params.get("month");
+      params.get(
+        "month"
+      );
 
     const month =
       rawMonth
-        ? Number(rawMonth)
+        ? Number(
+            rawMonth
+          )
         : null;
+
+    /*
+     * ========================================================
+     * VALIDAR CANTINA
+     * ========================================================
+     */
 
     if (!cantinaId) {
       return NextResponse.json(
@@ -59,8 +210,16 @@ export async function GET(
       );
     }
 
+    /*
+     * ========================================================
+     * VALIDAR ANO
+     * ========================================================
+     */
+
     if (
-      !Number.isInteger(year) ||
+      !Number.isInteger(
+        year
+      ) ||
       year < 2000 ||
       year > 2200
     ) {
@@ -75,10 +234,18 @@ export async function GET(
       );
     }
 
+    /*
+     * ========================================================
+     * VALIDAR MÊS
+     * ========================================================
+     */
+
     if (
       month !== null &&
       (
-        !Number.isInteger(month) ||
+        !Number.isInteger(
+          month
+        ) ||
         month < 1 ||
         month > 12
       )
@@ -94,18 +261,34 @@ export async function GET(
       );
     }
 
+    /*
+     * ========================================================
+     * SEGURANÇA MULTIEMPRESA
+     * ========================================================
+     */
+
     const cantina =
       await prisma.cantina.findFirst({
         where: {
-          id: cantinaId,
+          id:
+            cantinaId,
+
           companyId:
             session.companyId,
-          status: "ACTIVE",
+
+          status:
+            "ACTIVE",
         },
+
         select: {
-          id: true,
-          name: true,
-          code: true,
+          id:
+            true,
+
+          name:
+            true,
+
+          code:
+            true,
         },
       });
 
@@ -120,6 +303,12 @@ export async function GET(
         }
       );
     }
+
+    /*
+     * ========================================================
+     * PERÍODO
+     * ========================================================
+     */
 
     const yearStart =
       new Date(
@@ -148,58 +337,149 @@ export async function GET(
       );
 
     /*
-     * Custos considerados na meta:
+     * ========================================================
+     * CUSTOS VARIÁVEIS
+     * ========================================================
      *
-     * 1. Custos ONE_TIME da cantina selecionada
-     * 2. Custos ONE_TIME gerais da empresa (cantinaId = null)
+     * QUEREMOS:
      *
-     * Mantemos os dois grupos separados no retorno.
+     * ✓ Transporte automático da compra
+     * ✓ Outros custos automáticos da compra
+     * ✓ Custos associados a compras
+     * ✓ Custos ONE_TIME registados manualmente
+     *
+     * NÃO QUEREMOS:
+     *
+     * ✗ Compra de mercadoria / valor do stock
+     * ✗ Custos RECURRING
+     * ✗ Salários
+     * ✗ Renda
+     * ✗ Custos fixos
+     *
+     * IMPORTANTE:
+     *
+     * NÃO filtramos isAutomatic=false.
+     *
+     * Transporte e outros custos associados
+     * às compras podem ser automáticos e
+     * DEVEM entrar.
+     * ========================================================
      */
-    const costs =
+
+    const allOneTimeCosts =
       await prisma.cost.findMany({
         where: {
           companyId:
             session.companyId,
 
+          /*
+           * Cantina selecionada
+           * +
+           * custos gerais da empresa.
+           */
           OR: [
             {
               cantinaId,
             },
+
             {
-              cantinaId: null,
+              cantinaId:
+                null,
             },
           ],
 
+          /*
+           * Período.
+           */
           costDate: {
-            gte: yearStart,
-            lt: yearEnd,
+            gte:
+              yearStart,
+
+            lt:
+              yearEnd,
           },
 
+          /*
+           * RECURRING fica automaticamente
+           * fora da análise.
+           */
           category: {
-            costType: "ONE_TIME",
+            costType:
+              "ONE_TIME",
           },
         },
 
         select: {
-          id: true,
-          amount: true,
-          costDate: true,
-          cantinaId: true,
-          description: true,
+          id:
+            true,
+
+          amount:
+            true,
+
+          costDate:
+            true,
+
+          cantinaId:
+            true,
+
+          description:
+            true,
+
+          isAutomatic:
+            true,
 
           category: {
             select: {
-              id: true,
-              name: true,
-              costType: true,
+              id:
+                true,
+
+              name:
+                true,
+
+              costType:
+                true,
+
+              periodicity:
+                true,
+
+              isSystem:
+                true,
             },
           },
         },
 
         orderBy: {
-          costDate: "asc",
+          costDate:
+            "asc",
         },
       });
+
+    /*
+     * ========================================================
+     * FILTRO FINAL
+     * ========================================================
+     *
+     * Retiramos categorias que são ONE_TIME
+     * tecnicamente, mas não representam
+     * custo variável operacional.
+     * ========================================================
+     */
+
+    const costs =
+      allOneTimeCosts.filter(
+        (
+          cost
+        ) =>
+          !isExcludedCategory(
+            cost.category.name
+          )
+      );
+
+    /*
+     * ========================================================
+     * MESES
+     * ========================================================
+     */
 
     const months =
       MONTHS.map(
@@ -207,57 +487,138 @@ export async function GET(
           label,
           index
         ) => ({
-          month: index + 1,
+          month:
+            index + 1,
+
           label,
-          value: 0,
-          cantinaValue: 0,
-          generalValue: 0,
-          count: 0,
-          cantinaCount: 0,
-          generalCount: 0,
+
+          /*
+           * Total:
+           *
+           * cantina + geral.
+           */
+          value:
+            0,
+
+          /*
+           * Custos diretamente associados
+           * à cantina selecionada.
+           */
+          cantinaValue:
+            0,
+
+          /*
+           * Custos gerais:
+           *
+           * principalmente transporte,
+           * outros custos de compra,
+           * taxas, descarga, etc.
+           */
+          generalValue:
+            0,
+
+          count:
+            0,
+
+          cantinaCount:
+            0,
+
+          generalCount:
+            0,
         })
       );
 
-    let annualCantinaTotal = 0;
-    let annualGeneralTotal = 0;
+    /*
+     * ========================================================
+     * TOTAIS ANUAIS
+     * ========================================================
+     */
 
-    for (const cost of costs) {
+    let annualCantinaTotal =
+      0;
+
+    let annualGeneralTotal =
+      0;
+
+    for (
+      const cost
+      of costs
+    ) {
       const value =
         Number(
-          cost.amount || 0
+          cost.amount ||
+            0
         );
 
       const monthIndex =
-        cost.costDate.getUTCMonth();
+        cost.costDate
+          .getUTCMonth();
 
       const isGeneral =
-        cost.cantinaId === null;
+        cost.cantinaId ===
+        null;
 
       if (isGeneral) {
-        annualGeneralTotal += value;
-        months[monthIndex].generalValue += value;
-        months[monthIndex].generalCount += 1;
+        annualGeneralTotal +=
+          value;
+
+        months[
+          monthIndex
+        ].generalValue +=
+          value;
+
+        months[
+          monthIndex
+        ].generalCount +=
+          1;
       } else {
-        annualCantinaTotal += value;
-        months[monthIndex].cantinaValue += value;
-        months[monthIndex].cantinaCount += 1;
+        annualCantinaTotal +=
+          value;
+
+        months[
+          monthIndex
+        ].cantinaValue +=
+          value;
+
+        months[
+          monthIndex
+        ].cantinaCount +=
+          1;
       }
 
-      months[monthIndex].value += value;
-      months[monthIndex].count += 1;
+      months[
+        monthIndex
+      ].value +=
+        value;
+
+      months[
+        monthIndex
+      ].count +=
+        1;
     }
 
     const annualTotal =
       annualCantinaTotal +
       annualGeneralTotal;
 
-    if (month === null) {
+    /*
+     * ========================================================
+     * RESPOSTA ANUAL
+     * ========================================================
+     */
+
+    if (
+      month === null
+    ) {
       return NextResponse.json({
         cantina,
+
         year,
 
         annualCantinaTotal,
+
         annualGeneralTotal,
+
         annualTotal,
 
         costCount:
@@ -267,12 +628,27 @@ export async function GET(
       });
     }
 
+    /*
+     * ========================================================
+     * CUSTOS DO MÊS
+     * ========================================================
+     */
+
     const monthCosts =
       costs.filter(
-        (cost) =>
-          cost.costDate.getUTCMonth() ===
+        (
+          cost
+        ) =>
+          cost.costDate
+            .getUTCMonth() ===
           month - 1
       );
+
+    /*
+     * ========================================================
+     * DIAS DO MÊS
+     * ========================================================
+     */
 
     const daysInMonth =
       new Date(
@@ -295,47 +671,84 @@ export async function GET(
 
     for (
       let day = 1;
-      day <= daysInMonth;
+      day <=
+      daysInMonth;
       day += 1
     ) {
       dailyMap.set(
         day,
         {
-          value: 0,
-          cantinaValue: 0,
-          generalValue: 0,
+          value:
+            0,
+
+          cantinaValue:
+            0,
+
+          generalValue:
+            0,
         }
       );
     }
 
-    let monthCantinaTotal = 0;
-    let monthGeneralTotal = 0;
+    /*
+     * ========================================================
+     * TOTAIS MENSAIS
+     * ========================================================
+     */
 
-    for (const cost of monthCosts) {
+    let monthCantinaTotal =
+      0;
+
+    let monthGeneralTotal =
+      0;
+
+    for (
+      const cost
+      of monthCosts
+    ) {
       const value =
         Number(
-          cost.amount || 0
+          cost.amount ||
+            0
         );
 
       const day =
-        cost.costDate.getUTCDate();
+        cost.costDate
+          .getUTCDate();
 
       const current =
-        dailyMap.get(day) || {
-          value: 0,
-          cantinaValue: 0,
-          generalValue: 0,
+        dailyMap.get(
+          day
+        ) || {
+          value:
+            0,
+
+          cantinaValue:
+            0,
+
+          generalValue:
+            0,
         };
 
-      if (cost.cantinaId === null) {
-        monthGeneralTotal += value;
-        current.generalValue += value;
+      if (
+        cost.cantinaId ===
+        null
+      ) {
+        monthGeneralTotal +=
+          value;
+
+        current.generalValue +=
+          value;
       } else {
-        monthCantinaTotal += value;
-        current.cantinaValue += value;
+        monthCantinaTotal +=
+          value;
+
+        current.cantinaValue +=
+          value;
       }
 
-      current.value += value;
+      current.value +=
+        value;
 
       dailyMap.set(
         day,
@@ -347,20 +760,41 @@ export async function GET(
       monthCantinaTotal +
       monthGeneralTotal;
 
+    /*
+     * ========================================================
+     * SÉRIE DIÁRIA
+     * ========================================================
+     */
+
     const days =
       Array.from(
         dailyMap.entries()
       ).map(
-        ([day, values]) => ({
+        (
+          [
+            day,
+            values,
+          ]
+        ) => ({
           day,
+
           ...values,
         })
       );
 
+    /*
+     * ========================================================
+     * RESPOSTA MENSAL
+     * ========================================================
+     */
+
     return NextResponse.json({
       cantina,
+
       year,
+
       month,
+
       daysInMonth,
 
       total:
@@ -376,13 +810,18 @@ export async function GET(
         monthCosts.length,
 
       days,
+
       months,
 
       annualCantinaTotal,
+
       annualGeneralTotal,
+
       annualTotal,
     });
-  } catch (error) {
+  } catch (
+    error
+  ) {
     console.error(
       "GET /api/conseil-gestion/metas/costs",
       error
@@ -391,10 +830,11 @@ export async function GET(
     return NextResponse.json(
       {
         message:
-          "Erro ao carregar os custos do período.",
+          "Erro ao carregar os custos variáveis do período.",
       },
       {
-        status: 500,
+        status:
+          500,
       }
     );
   }

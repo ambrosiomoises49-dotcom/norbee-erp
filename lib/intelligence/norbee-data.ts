@@ -1,3 +1,4 @@
+
 import { prisma } from "@/lib/prisma";
 
 import {
@@ -226,8 +227,7 @@ export async function getDailyProductSales({
           companyId,
           cantinaId,
 
-          status:
-            "COMPLETED",
+          status: "COMPLETED",
 
           createdAt: {
             gte: start,
@@ -352,42 +352,31 @@ export async function getCurrentUnitCost({
   let quantity = 0;
   let value = 0;
 
-  for (
-    const batch of batches
-  ) {
+  for (const batch of batches) {
     const batchQuantity =
       batch.remainingQuantity;
 
     const unitCost =
-      Number(
-        batch.unitCost
-      );
+      Number(batch.unitCost);
 
     if (
       batchQuantity <= 0 ||
-      !Number.isFinite(
-        unitCost
-      )
+      !Number.isFinite(unitCost)
     ) {
       continue;
     }
 
-    quantity +=
-      batchQuantity;
+    quantity += batchQuantity;
 
     value +=
-      batchQuantity *
-      unitCost;
+      batchQuantity * unitCost;
   }
 
   if (quantity <= 0) {
     return fallbackPurchasePrice;
   }
 
-  return (
-    value /
-    quantity
-  );
+  return value / quantity;
 }
 
 /*
@@ -417,11 +406,9 @@ export async function getPendingTransferQuantity({
         transfer: {
           companyId,
 
-          destinationId:
-            cantinaId,
+          destinationId: cantinaId,
 
-          status:
-            "PENDING",
+          status: "PENDING",
         },
       },
 
@@ -446,7 +433,10 @@ export async function getPendingTransferQuantity({
 /**
  * Analisa um único produto numa cantina.
  *
- * Útil para páginas de detalhe e futuras análises individuais.
+ * IMPORTANTE:
+ *
+ * O produto tem de possuir um registo em CantinaStock
+ * para a cantina selecionada.
  */
 export async function analyzeProductForCantina({
   companyId,
@@ -490,6 +480,36 @@ export async function analyzeProductForCantina({
 
   /*
    * ==========================================================
+   * VALIDAR ASSOCIAÇÃO DO PRODUTO À CANTINA
+   * ==========================================================
+   *
+   * Não basta o produto existir na empresa.
+   *
+   * Tem de existir um registo CantinaStock
+   * para esta cantina e este produto.
+   */
+
+  const stock =
+    await prisma.cantinaStock.findFirst({
+      where: {
+        companyId,
+        cantinaId,
+        productId,
+      },
+
+      select: {
+        quantity: true,
+      },
+    });
+
+  if (!stock) {
+    throw new Error(
+      "INTELLIGENCE_PRODUCT_NOT_IN_CANTINA"
+    );
+  }
+
+  /*
+   * ==========================================================
    * VALIDAR PRODUTO
    * ==========================================================
    */
@@ -525,22 +545,8 @@ export async function analyzeProductForCantina({
    * ==========================================================
    */
 
-  const stock =
-    await prisma.cantinaStock.findUnique({
-      where: {
-        cantinaId_productId: {
-          cantinaId,
-          productId,
-        },
-      },
-
-      select: {
-        quantity: true,
-      },
-    });
-
   const currentStock =
-    stock?.quantity || 0;
+    stock.quantity || 0;
 
   /*
    * ==========================================================
@@ -564,8 +570,7 @@ export async function analyzeProductForCantina({
 
   const purchasePrice =
     Number(
-      product.purchasePrice ||
-        0
+      product.purchasePrice || 0
     );
 
   const averageUnitCost =
@@ -599,8 +604,7 @@ export async function analyzeProductForCantina({
 
   const forecast =
     forecastDemand({
-      sales:
-        dailySales,
+      sales: dailySales,
 
       productId,
 
@@ -618,8 +622,7 @@ export async function analyzeProductForCantina({
 
   const inventory =
     recommendPurchase({
-      sales:
-        dailySales,
+      sales: dailySales,
 
       currentStock,
 
@@ -629,42 +632,34 @@ export async function analyzeProductForCantina({
 
       serviceLevel,
 
-      unitCost:
-        averageUnitCost,
+      unitCost: averageUnitCost,
 
       packSize,
 
-      onOrder:
-        pendingQuantity,
+      onOrder: pendingQuantity,
 
       /*
        * O Norbee atual não possui
        * um sistema de backorders.
        */
-      backorders:
-        0,
+      backorders: 0,
     });
 
   return {
     product: {
-      id:
-        product.id,
+      id: product.id,
 
-      name:
-        product.name,
+      name: product.name,
 
-      internalCode:
-        product.internalCode,
+      internalCode: product.internalCode,
 
-      unit:
-        product.unit,
+      unit: product.unit,
 
       purchasePrice,
 
       salePrice:
         Number(
-          product.salePrice ||
-            0
+          product.salePrice || 0
         ),
     },
 
@@ -689,16 +684,16 @@ export async function analyzeProductForCantina({
  * ANÁLISE COMPLETA DE UMA CANTINA
  * ============================================================
  *
- * Esta é a função principal que será utilizada
- * pela página "Stock e compras".
+ * Esta é a função principal utilizada pela página
+ * "Stock e compras".
  *
- * Os dados são carregados em lote para evitar:
+ * Os dados são carregados em lote para evitar
+ * múltiplas queries por produto.
  *
- * produto 1 -> várias queries
- * produto 2 -> várias queries
- * produto 3 -> várias queries
+ * REGRA DE ASSOCIAÇÃO:
  *
- * Isto é importante para produção.
+ * Um produto só entra na análise se existir
+ * um registo CantinaStock para a cantina selecionada.
  * ============================================================
  */
 
@@ -753,12 +748,14 @@ export async function analyzeCantinaStock({
 
   /*
    * ==========================================================
-   * PRODUTOS
+   * PRODUTOS DA CANTINA
    * ==========================================================
    *
-   * Todos os produtos ACTIVE da empresa.
+   * Apenas produtos ACTIVE da empresa
+   * que possuem um registo em CantinaStock
+   * para a cantina selecionada.
    *
-   * Não existe lista fixa.
+   * Uma associação a outra cantina não é suficiente.
    */
 
   const products =
@@ -766,6 +763,13 @@ export async function analyzeCantinaStock({
       where: {
         companyId,
         status: "ACTIVE",
+
+        cantinaStocks: {
+          some: {
+            companyId,
+            cantinaId,
+          },
+        },
       },
 
       select: {
@@ -782,9 +786,7 @@ export async function analyzeCantinaStock({
       },
     });
 
-  if (
-    products.length === 0
-  ) {
+  if (products.length === 0) {
     return {
       cantina,
 
@@ -802,8 +804,7 @@ export async function analyzeCantinaStock({
 
   const productIds =
     products.map(
-      (product) =>
-        product.id
+      (product) => product.id
     );
 
   /*
@@ -813,9 +814,7 @@ export async function analyzeCantinaStock({
    */
 
   const end =
-    startOfUtcDay(
-      new Date()
-    );
+    startOfUtcDay(new Date());
 
   const start =
     addUtcDays(
@@ -862,6 +861,8 @@ export async function analyzeCantinaStock({
 
     /*
      * Vendas reais.
+     *
+     * Apenas vendas concluídas da cantina selecionada.
      */
     prisma.saleItem.findMany({
       where: {
@@ -873,8 +874,7 @@ export async function analyzeCantinaStock({
           companyId,
           cantinaId,
 
-          status:
-            "COMPLETED",
+          status: "COMPLETED",
 
           createdAt: {
             gte: start,
@@ -897,6 +897,8 @@ export async function analyzeCantinaStock({
 
     /*
      * FIFO atual.
+     *
+     * Apenas lotes da cantina selecionada.
      */
     prisma.stockBatch.findMany({
       where: {
@@ -921,6 +923,9 @@ export async function analyzeCantinaStock({
 
     /*
      * Transferências pendentes.
+     *
+     * Apenas transferências destinadas
+     * à cantina selecionada.
      */
     prisma.stockTransferItem.findMany({
       where: {
@@ -931,11 +936,9 @@ export async function analyzeCantinaStock({
         transfer: {
           companyId,
 
-          destinationId:
-            cantinaId,
+          destinationId: cantinaId,
 
-          status:
-            "PENDING",
+          status: "PENDING",
         },
       },
 
@@ -953,14 +956,9 @@ export async function analyzeCantinaStock({
    */
 
   const stockMap =
-    new Map<
-      string,
-      number
-    >();
+    new Map<string, number>();
 
-  for (
-    const stock of stocks
-  ) {
+  for (const stock of stocks) {
     stockMap.set(
       stock.productId,
       stock.quantity
@@ -976,24 +974,16 @@ export async function analyzeCantinaStock({
   const dailySalesMap =
     new Map<
       string,
-      Map<
-        string,
-        number
-      >
+      Map<string, number>
     >();
 
   /*
    * Criamos obrigatoriamente
-   * 28 dias para cada produto.
+   * 28 dias para cada produto associado.
    */
-  for (
-    const productId of productIds
-  ) {
+  for (const productId of productIds) {
     const days =
-      new Map<
-        string,
-        number
-      >();
+      new Map<string, number>();
 
     for (
       let index = 0;
@@ -1022,9 +1012,7 @@ export async function analyzeCantinaStock({
    * Preencher dias que realmente
    * tiveram vendas.
    */
-  for (
-    const item of salesItems
-  ) {
+  for (const item of salesItems) {
     const productDays =
       dailySalesMap.get(
         item.productId
@@ -1041,8 +1029,7 @@ export async function analyzeCantinaStock({
 
     productDays.set(
       key,
-      (productDays.get(key) ||
-        0) +
+      (productDays.get(key) || 0) +
         item.quantity
     );
   }
@@ -1062,20 +1049,13 @@ export async function analyzeCantinaStock({
       }
     >();
 
-  for (
-    const batch of batches
-  ) {
+  for (const batch of batches) {
     const unitCost =
-      Number(
-        batch.unitCost
-      );
+      Number(batch.unitCost);
 
     if (
-      batch.remainingQuantity <=
-        0 ||
-      !Number.isFinite(
-        unitCost
-      )
+      batch.remainingQuantity <= 0 ||
+      !Number.isFinite(unitCost)
     ) {
       continue;
     }
@@ -1108,14 +1088,9 @@ export async function analyzeCantinaStock({
    */
 
   const pendingMap =
-    new Map<
-      string,
-      number
-    >();
+    new Map<string, number>();
 
-  for (
-    const item of pendingTransferItems
-  ) {
+  for (const item of pendingTransferItems) {
     pendingMap.set(
       item.productId,
 
@@ -1123,8 +1098,7 @@ export async function analyzeCantinaStock({
         pendingMap.get(
           item.productId
         ) || 0
-      ) +
-        item.quantity
+      ) + item.quantity
     );
   }
 
@@ -1134,13 +1108,9 @@ export async function analyzeCantinaStock({
    * ==========================================================
    */
 
-  const rows:
-    CantinaStockAnalysisRow[] =
-    [];
+  const rows: CantinaStockAnalysisRow[] = [];
 
-  for (
-    const product of products
-  ) {
+  for (const product of products) {
     /*
      * Série de 28 dias.
      */
@@ -1154,12 +1124,13 @@ export async function analyzeCantinaStock({
         ? Array.from(
             dailyMap.values()
           )
-        : Array<number>(
-            28
-          ).fill(0);
+        : Array<number>(28).fill(0);
 
     /*
      * Stock real.
+     *
+     * A associação já foi validada
+     * através de CantinaStock.
      */
     const currentStock =
       stockMap.get(
@@ -1171,8 +1142,7 @@ export async function analyzeCantinaStock({
      */
     const purchasePrice =
       Number(
-        product.purchasePrice ||
-          0
+        product.purchasePrice || 0
       );
 
     /*
@@ -1184,10 +1154,8 @@ export async function analyzeCantinaStock({
       );
 
     const averageUnitCost =
-      fifo &&
-      fifo.quantity > 0
-        ? fifo.value /
-          fifo.quantity
+      fifo && fifo.quantity > 0
+        ? fifo.value / fifo.quantity
         : purchasePrice;
 
     /*
@@ -1203,11 +1171,9 @@ export async function analyzeCantinaStock({
      */
     const forecast =
       forecastDemand({
-        sales:
-          dailySales,
+        sales: dailySales,
 
-        productId:
-          product.id,
+        productId: product.id,
 
         cantinaId,
 
@@ -1220,8 +1186,7 @@ export async function analyzeCantinaStock({
      */
     const inventory =
       recommendPurchase({
-        sales:
-          dailySales,
+        sales: dailySales,
 
         currentStock,
 
@@ -1231,16 +1196,13 @@ export async function analyzeCantinaStock({
 
         serviceLevel,
 
-        unitCost:
-          averageUnitCost,
+        unitCost: averageUnitCost,
 
         packSize,
 
-        onOrder:
-          pendingQuantity,
+        onOrder: pendingQuantity,
 
-        backorders:
-          0,
+        backorders: 0,
       });
 
     /*
@@ -1254,38 +1216,30 @@ export async function analyzeCantinaStock({
      * autonomia = 5 dias
      */
     const autonomyDays =
-      inventory
-        .averageDailyDemand >
-      0
+      inventory.averageDailyDemand > 0
         ? Number(
             (
               currentStock /
-              inventory
-                .averageDailyDemand
+              inventory.averageDailyDemand
             ).toFixed(1)
           )
         : null;
 
     rows.push({
       product: {
-        id:
-          product.id,
+        id: product.id,
 
-        name:
-          product.name,
+        name: product.name,
 
-        internalCode:
-          product.internalCode,
+        internalCode: product.internalCode,
 
-        unit:
-          product.unit,
+        unit: product.unit,
 
         purchasePrice,
 
         salePrice:
           Number(
-            product.salePrice ||
-              0
+            product.salePrice || 0
           ),
       },
 
@@ -1296,8 +1250,7 @@ export async function analyzeCantinaStock({
       pendingQuantity,
 
       averageDailyDemand:
-        inventory
-          .averageDailyDemand,
+        inventory.averageDailyDemand,
 
       autonomyDays,
 
@@ -1351,13 +1304,10 @@ function addUtcDays(
   days: number
 ): Date {
   const result =
-    new Date(
-      date.getTime()
-    );
+    new Date(date.getTime());
 
   result.setUTCDate(
-    result.getUTCDate() +
-      days
+    result.getUTCDate() + days
   );
 
   return result;
