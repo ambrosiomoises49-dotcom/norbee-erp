@@ -285,19 +285,43 @@ export default function DashboardClient() {
                 </h2>
               </div>
 
-              <div className="h-[270px]">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={data.monthlyChart}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="month" />
-                    <YAxis />
-                    <Tooltip
-                      formatter={(value) => formatMoney(Number(value))}
-                    />
-                    <Bar dataKey="vendas" name={t("sales")} fill="#123A5C" />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
+              <div className="w-full min-w-0">
+                  <div className="relative h-[270px] w-full min-w-0">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart
+                          data={data.monthlyChart}
+                          margin={{
+                            top: 10,
+                            right: 15,
+                            left: 25,
+                            bottom: 5,
+                          }}
+                        >
+                          <CartesianGrid strokeDasharray="3 3" />
+
+                          <XAxis dataKey="month" />
+
+                          <YAxis
+                            width={85}
+                            tickMargin={8}
+                            tickFormatter={(value) =>
+                              new Intl.NumberFormat("pt-PT").format(value)
+                            }
+                          />
+
+                          <Tooltip
+                            formatter={(value) => formatMoney(Number(value))}
+                          />
+
+                          <Bar
+                            dataKey="vendas"
+                            name={t("sales")}
+                            fill="#123A5C"
+                          />
+                        </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                </div>
             </div>
 
             <div className="rounded-[22px] border border-slate-100 bg-white p-4 shadow-sm">

@@ -326,6 +326,130 @@ export async function getPotentialStockProfit({
   };
 }
 
+export async function transferBatchesBetweenCantinas({
+  tx,
+  companyId,
+  productId,
+  sourceId,
+  destinationId,
+  quantity,
+  transferItemId,
+}: {
+  tx: Tx;
+  companyId: string;
+  productId: string;
+  sourceId: string;
+  destinationId: string;
+  quantity: number;
+  transferItemId?: string | null;
+}) {
+  if (
+    !Number.isInteger(quantity) ||
+    quantity <= 0 ||
+    !sourceId ||
+    !destinationId ||
+    sourceId === destinationId
+  ) {
+    throw new Error("TRANSFER_INVALID");
+  }
+
+  let remaining = quantity;
+
+  // Carregar os lotes FIFO exclusivamente da cantina de origem.
+  const batches = await tx.stockBatch.findMany({
+    where: {
+      companyId,
+      productId,
+      cantinaId: sourceId,
+      remainingQuantity: {
+        gt: 0,
+      },
+    },
+    orderBy: [
+      {
+        createdAt: "asc",
+      },
+      {
+        id: "asc",
+      },
+    ],
+  });
+
+  const available = batches.reduce(
+    (sum: number, batch: { remainingQuantity: number }) =>
+      sum + batch.remainingQuantity,
+    0
+  );
+
+  if (available < quantity) {
+    throw new Error("FIFO_STOCK_INSUFFICIENT");
+  }
+
+  for (const batch of batches) {
+    if (remaining <= 0) break;
+
+    const used = Math.min(
+      batch.remainingQuantity,
+      remaining
+    );
+
+    /*
+     * Atualização condicional:
+     * impede consumir um lote que já tenha sido
+     * parcialmente consumido por outra operação.
+     */
+    const updated = await tx.stockBatch.updateMany({
+      where: {
+        id: batch.id,
+        companyId,
+        productId,
+        cantinaId: sourceId,
+        remainingQuantity: {
+          gte: used,
+        },
+      },
+      data: {
+        remainingQuantity: {
+          decrement: used,
+        },
+      },
+    });
+
+    if (updated.count !== 1) {
+      throw new Error("STOCK_CONCURRENT_CONFLICT");
+    }
+
+    /*
+     * Criar o lote correspondente na cantina de destino.
+     * O custo de aquisição é preservado.
+     */
+    await tx.stockBatch.create({
+      data: {
+        companyId,
+        productId,
+        cantinaId: destinationId,
+        initialQuantity: used,
+        remainingQuantity: used,
+        unitCost: batch.unitCost,
+        sourceType: "TRANSFER_IN",
+        sourceId: batch.id,
+        transferItemId: transferItemId || null,
+      },
+    });
+
+    remaining -= used;
+  }
+
+  if (remaining !== 0) {
+    throw new Error("FIFO_STOCK_INSUFFICIENT");
+  }
+
+  return {
+    quantity,
+    transferred: quantity,
+  };
+}
+
 export async function repairZeroCostTransferBatches({
   tx,
   companyId,

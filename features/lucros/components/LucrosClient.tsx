@@ -337,7 +337,11 @@ export default function LucrosClient() {
                   <BarChart data={chartData}>
                     <CartesianGrid strokeDasharray="3 3" />
                     <XAxis dataKey="month" />
-                    <YAxis />
+                    <YAxis width={85}
+                            tickMargin={8}
+                            tickFormatter={(value) =>
+                              new Intl.NumberFormat("pt-PT").format(value)
+                            }/>
                     <Tooltip formatter={(value) => formatMoney(Number(value))} />
                     <Legend />
                     <Bar dataKey="vendas" name={t("turnover")} fill="#123A5C" />

@@ -54,11 +54,9 @@ export function recommendPurchase({
   onOrder = 0,
   backorders = 0,
 }: RecommendPurchaseInput): InventoryDecision {
-  if (sales.length < 28) {
-    throw new Error(
-      "INVENTORY_HISTORY_INSUFFICIENT"
-    );
-  }
+  if (sales.some((value) => !Number.isFinite(value) || value < 0)) {
+  throw new Error("INVENTORY_SALES_INVALID");
+}
 
   if (
     sales.some(
@@ -110,24 +108,26 @@ export function recommendPurchase({
       "INVENTORY_COST_OR_PACK_INVALID"
     );
   }
-
+if (sales.length === 0) {
+  return {
+    averageDailyDemand: 0,
+    demandDuringLeadTime: 0,
+    reorderPoint: 0,
+    safetyStock: 0,
+    targetStock: 0,
+    recommendedQuantity: 0,
+    estimatedCost: 0,
+    stockoutRiskBeforeDelivery: 0,
+  };
+}
   /*
    * Igual ao Python:
    * exatamente últimos 28 valores.
    */
-  const recent =
-    sales.slice(-28);
-
-  const dailyMean =
-    mean(recent);
-
-  /*
-   * Python statistics.stdev():
-   * desvio padrão amostral.
-   */
-  const dailyStd =
-    sampleStdDev(recent);
-
+  const dailyMean = mean(sales);
+const dailyStd = sales.length > 1
+  ? sampleStdDev(sales)
+  : 0;
   /*
    * Equivalente a:
    *

@@ -159,21 +159,17 @@ export async function listCompanyCantinas(
 
 /*
  * ============================================================
- * HISTÓRICO DIÁRIO DE VENDAS
+ * HISTÓRICO DIÁRIO DE VENDAS — LEGADO
+ * ============================================================
+ *
+ * Mantido para preservar compatibilidade com eventuais
+ * chamadas existentes noutros ficheiros.
+ *
+ * As análises de inteligência abaixo já não utilizam
+ * este período fixo.
  * ============================================================
  */
 
-/**
- * Cria uma série diária completa.
- *
- * IMPORTANTE:
- *
- * Dias sem vendas são representados por zero.
- *
- * Isto evita calcular médias apenas sobre dias em que
- * houve movimento, o que inflacionaria artificialmente
- * a procura média.
- */
 export async function getDailyProductSales({
   companyId,
   cantinaId,
@@ -196,47 +192,199 @@ export async function getDailyProductSales({
     );
   }
 
-  /*
-   * Trabalhamos com início de dia UTC.
-   */
-  const end =
-    startOfUtcDay(endDate);
+  const end = startOfUtcDay(endDate);
 
-  const start =
-    addUtcDays(
-      end,
-      -(days - 1)
+  const start = addUtcDays(
+    end,
+    -(days - 1)
+  );
+
+  const nextDay = addUtcDays(
+    end,
+    1
+  );
+
+  const items = await prisma.saleItem.findMany({
+    where: {
+      productId,
+
+      sale: {
+        companyId,
+        cantinaId,
+        status: "COMPLETED",
+
+        createdAt: {
+          gte: start,
+          lt: nextDay,
+        },
+      },
+    },
+
+    select: {
+      quantity: true,
+
+      sale: {
+        select: {
+          createdAt: true,
+        },
+      },
+    },
+  });
+
+  const dailyMap = new Map<string, number>();
+
+  for (
+    let index = 0;
+    index < days;
+    index += 1
+  ) {
+    const date = addUtcDays(
+      start,
+      index
     );
 
-  const nextDay =
-    addUtcDays(
-      end,
-      1
+    dailyMap.set(
+      utcDayKey(date),
+      0
+    );
+  }
+
+  for (const item of items) {
+    const key = utcDayKey(
+      item.sale.createdAt
     );
 
+    dailyMap.set(
+      key,
+      (dailyMap.get(key) || 0) + item.quantity
+    );
+  }
+
+  return Array.from(dailyMap.values());
+}
+
+/*
+ * ============================================================
+ * RECONSTRUÇÃO DA DISPONIBILIDADE REAL DO STOCK
+ * ============================================================
+ *
+ * Objetivo:
+ *
+ * Calcular a procura média utilizando apenas os dias
+ * em que o produto esteve efetivamente disponível.
+ *
+ * Fontes:
+ *
+ * - StockMovement: entradas, transferências, ajustes,
+ *   perdas e devoluções.
+ *
+ * - SaleItem: vendas reais concluídas.
+ *
+ * IMPORTANTE:
+ *
+ * SALE_OUT é ignorado em StockMovement porque as saídas
+ * das vendas são reconstruídas diretamente a partir
+ * de SaleItem.
+ *
+ * Isto evita duplicar as saídas.
+ *
+ * A reconstrução começa no primeiro movimento registado
+ * e deve coincidir com o stock atual de CantinaStock.
+ * ============================================================
+ */
+
+type StockEvent = {
+  createdAt: Date;
+  delta: number;
+};
+
+const STOCK_MOVEMENT_DELTA: Record<string, number> = {
+  PURCHASE_IN: 1,
+  TRANSFER_IN: 1,
+  ADJUSTMENT_IN: 1,
+  RETURN: 1,
+
+  TRANSFER_OUT: -1,
+  ADJUSTMENT_OUT: -1,
+  LOSS: -1,
+};
+
+export async function getAvailabilityBasedDailySalesMap({
+  companyId,
+  cantinaId,
+  productIds,
+  currentStockMap,
+  endDate = new Date(),
+}: {
+  companyId: string;
+  cantinaId: string;
+  productIds: string[];
+  currentStockMap: Map<string, number>;
+  endDate?: Date;
+}): Promise<Map<string, number[]>> {
+  const result = new Map<string, number[]>();
+
+  for (const productId of productIds) {
+    result.set(productId, []);
+  }
+
+  if (productIds.length === 0) {
+    return result;
+  }
+
   /*
-   * Buscar apenas vendas concluídas
-   * da empresa e cantina corretas.
+   * Carregar movimentos e vendas da empresa
+   * e da cantina selecionadas.
+   *
+   * Nunca misturar dados de outras cantinas
+   * ou de outras empresas.
    */
-  const items =
-    await prisma.saleItem.findMany({
+  const [movements, salesItems] = await Promise.all([
+    prisma.stockMovement.findMany({
       where: {
-        productId,
+        companyId,
+        cantinaId,
+
+        productId: {
+          in: productIds,
+        },
+
+        createdAt: {
+          lte: endDate,
+        },
+      },
+
+      select: {
+        productId: true,
+        type: true,
+        quantity: true,
+        createdAt: true,
+      },
+
+      orderBy: {
+        createdAt: "asc",
+      },
+    }),
+
+    prisma.saleItem.findMany({
+      where: {
+        productId: {
+          in: productIds,
+        },
 
         sale: {
           companyId,
           cantinaId,
-
           status: "COMPLETED",
 
           createdAt: {
-            gte: start,
-            lt: nextDay,
+            lte: endDate,
           },
         },
       },
 
       select: {
+        productId: true,
         quantity: true,
 
         sale: {
@@ -245,54 +393,263 @@ export async function getDailyProductSales({
           },
         },
       },
-    });
 
-  /*
-   * Criar todos os dias.
-   *
-   * Mesmo sem vendas:
-   *
-   * [0, 0, 0, ...]
-   */
-  const dailyMap =
-    new Map<string, number>();
+      orderBy: {
+        sale: {
+          createdAt: "asc",
+        },
+      },
+    }),
+  ]);
 
-  for (
-    let index = 0;
-    index < days;
-    index += 1
-  ) {
-    const date =
-      addUtcDays(
-        start,
-        index
-      );
+  const eventsByProduct = new Map<
+    string,
+    StockEvent[]
+  >();
 
-    dailyMap.set(
-      utcDayKey(date),
-      0
-    );
+  const salesByProductDay = new Map<
+    string,
+    Map<string, number>
+  >();
+
+  for (const productId of productIds) {
+    eventsByProduct.set(productId, []);
+    salesByProductDay.set(productId, new Map());
   }
 
   /*
-   * Somar vendas por dia.
+   * ==========================================================
+   * 1. MOVIMENTOS DE STOCK
+   * ==========================================================
    */
-  for (const item of items) {
-    const key =
-      utcDayKey(
-        item.sale.createdAt
+
+  for (const movement of movements) {
+    /*
+     * As vendas serão adicionadas através
+     * de SaleItem para evitar duplicação.
+     */
+    if (movement.type === "SALE_OUT") {
+      continue;
+    }
+
+    const direction =
+      STOCK_MOVEMENT_DELTA[movement.type];
+
+    if (direction === undefined) {
+      throw new Error(
+        `STOCK_MOVEMENT_TYPE_UNSUPPORTED: ${movement.type}`
       );
+    }
+
+    if (
+      !Number.isFinite(movement.quantity) ||
+      movement.quantity < 0
+    ) {
+      throw new Error(
+        `STOCK_MOVEMENT_QUANTITY_INVALID: ${movement.productId}`
+      );
+    }
+
+    eventsByProduct.get(movement.productId)?.push({
+      createdAt: movement.createdAt,
+      delta: movement.quantity * direction,
+    });
+  }
+
+  /*
+   * ==========================================================
+   * 2. VENDAS REAIS
+   * ==========================================================
+   */
+
+  for (const item of salesItems) {
+    if (
+      !Number.isFinite(item.quantity) ||
+      item.quantity < 0
+    ) {
+      throw new Error(
+        `SALE_QUANTITY_INVALID: ${item.productId}`
+      );
+    }
+
+    const key = utcDayKey(
+      item.sale.createdAt
+    );
+
+    const dailyMap =
+      salesByProductDay.get(item.productId);
+
+    if (!dailyMap) {
+      continue;
+    }
 
     dailyMap.set(
       key,
-      (dailyMap.get(key) || 0) +
-        item.quantity
+      (dailyMap.get(key) || 0) + item.quantity
     );
+
+    /*
+     * Uma venda representa uma saída de stock.
+     */
+    eventsByProduct.get(item.productId)?.push({
+      createdAt: item.sale.createdAt,
+      delta: -item.quantity,
+    });
   }
 
-  return Array.from(
-    dailyMap.values()
-  );
+  /*
+   * ==========================================================
+   * 3. RECONSTRUIR O STOCK DIA A DIA
+   * ==========================================================
+   */
+
+  const today = startOfUtcDay(endDate);
+
+  for (const productId of productIds) {
+    const events =
+      eventsByProduct.get(productId) || [];
+
+    const dailySales =
+      salesByProductDay.get(productId);
+
+    const currentStock =
+      currentStockMap.get(productId) ?? 0;
+
+    /*
+     * Sem movimentos e sem stock atual:
+     * não existe histórico utilizável.
+     */
+    if (events.length === 0) {
+      if (currentStock !== 0) {
+        throw new Error(
+          `STOCK_HISTORY_MISSING: ${productId}`
+        );
+      }
+
+      result.set(productId, []);
+      continue;
+    }
+
+    /*
+     * Ordenar cronologicamente.
+     *
+     * Quando duas operações têm exatamente
+     * o mesmo timestamp, processar entradas
+     * antes das saídas.
+     */
+    events.sort((a, b) => {
+      const timeDifference =
+        a.createdAt.getTime() -
+        b.createdAt.getTime();
+
+      if (timeDifference !== 0) {
+        return timeDifference;
+      }
+
+      return b.delta - a.delta;
+    });
+
+    /*
+     * O histórico começa com stock zero.
+     *
+     * A primeira entrada ou ajuste positivo
+     * estabelece o início da disponibilidade.
+     */
+    let balance = 0;
+    let eventIndex = 0;
+
+    const firstDay = startOfUtcDay(
+      events[0].createdAt
+    );
+
+    const series: number[] = [];
+
+    for (
+      let day = firstDay;
+      day <= today;
+      day = addUtcDays(day, 1)
+    ) {
+      const key = utcDayKey(day);
+
+      /*
+       * Se já havia stock no início do dia,
+       * o produto esteve disponível.
+       */
+      let available = balance > 0;
+
+      /*
+       * Processar todos os movimentos desse dia.
+       */
+      while (
+        eventIndex < events.length &&
+        utcDayKey(events[eventIndex].createdAt) === key
+      ) {
+        const event = events[eventIndex];
+
+        /*
+         * O produto estava disponível antes
+         * da operação.
+         */
+        if (balance > 0) {
+          available = true;
+        }
+
+        balance += event.delta;
+
+        /*
+         * Um saldo negativo indica movimentos
+         * ou vendas inconsistentes.
+         */
+        if (balance < 0) {
+          throw new Error(
+            `STOCK_HISTORY_NEGATIVE: ${productId} (${key})`
+          );
+        }
+
+        /*
+         * Uma entrada pode tornar o produto
+         * disponível durante esse dia.
+         */
+        if (balance > 0) {
+          available = true;
+        }
+
+        eventIndex += 1;
+      }
+
+      /*
+       * Registar o dia apenas se o produto
+       * esteve disponível em algum momento.
+       *
+       * Dias disponíveis sem vendas recebem zero.
+       * Dias totalmente sem stock são excluídos.
+       */
+      if (available) {
+        series.push(
+          dailySales?.get(key) || 0
+        );
+      }
+    }
+
+    /*
+     * ========================================================
+     * 4. VALIDAR CONTRA O STOCK ATUAL
+     * ========================================================
+     *
+     * Não produzir previsões se o histórico
+     * não corresponder ao stock real.
+     */
+
+    if (balance !== currentStock) {
+      throw new Error(
+        `STOCK_HISTORY_MISMATCH: ${productId} (history=${balance}, current=${currentStock})`
+      );
+    }
+
+    result.set(productId, series);
+  }
+
+  return result;
 }
 
 /*
@@ -343,9 +700,7 @@ export async function getCurrentUnitCost({
       },
     });
 
-  if (
-    batches.length === 0
-  ) {
+  if (batches.length === 0) {
     return fallbackPurchasePrice;
   }
 
@@ -367,9 +722,7 @@ export async function getCurrentUnitCost({
     }
 
     quantity += batchQuantity;
-
-    value +=
-      batchQuantity * unitCost;
+    value += batchQuantity * unitCost;
   }
 
   if (quantity <= 0) {
@@ -405,9 +758,7 @@ export async function getPendingTransferQuantity({
 
         transfer: {
           companyId,
-
           destinationId: cantinaId,
-
           status: "PENDING",
         },
       },
@@ -418,8 +769,7 @@ export async function getPendingTransferQuantity({
     });
 
   return items.reduce(
-    (sum, item) =>
-      sum + item.quantity,
+    (sum, item) => sum + item.quantity,
     0
   );
 }
@@ -482,11 +832,6 @@ export async function analyzeProductForCantina({
    * ==========================================================
    * VALIDAR ASSOCIAÇÃO DO PRODUTO À CANTINA
    * ==========================================================
-   *
-   * Não basta o produto existir na empresa.
-   *
-   * Tem de existir um registo CantinaStock
-   * para esta cantina e este produto.
    */
 
   const stock =
@@ -550,17 +895,25 @@ export async function analyzeProductForCantina({
 
   /*
    * ==========================================================
-   * HISTÓRICO REAL
+   * HISTÓRICO BASEADO NA DISPONIBILIDADE REAL
    * ==========================================================
    */
 
-  const dailySales =
-    await getDailyProductSales({
+  const currentStockMap =
+    new Map<string, number>([
+      [productId, currentStock],
+    ]);
+
+  const dailySalesMap =
+    await getAvailabilityBasedDailySalesMap({
       companyId,
       cantinaId,
-      productId,
-      days: 28,
+      productIds: [productId],
+      currentStockMap,
     });
+
+  const dailySales =
+    dailySalesMap.get(productId) || [];
 
   /*
    * ==========================================================
@@ -754,8 +1107,6 @@ export async function analyzeCantinaStock({
    * Apenas produtos ACTIVE da empresa
    * que possuem um registo em CantinaStock
    * para a cantina selecionada.
-   *
-   * Uma associação a outra cantina não é suficiente.
    */
 
   const products =
@@ -809,34 +1160,12 @@ export async function analyzeCantinaStock({
 
   /*
    * ==========================================================
-   * PERÍODO DE 28 DIAS
-   * ==========================================================
-   */
-
-  const end =
-    startOfUtcDay(new Date());
-
-  const start =
-    addUtcDays(
-      end,
-      -27
-    );
-
-  const nextDay =
-    addUtcDays(
-      end,
-      1
-    );
-
-  /*
-   * ==========================================================
    * CARREGAR DADOS EM PARALELO
    * ==========================================================
    */
 
   const [
     stocks,
-    salesItems,
     batches,
     pendingTransferItems,
   ] = await Promise.all([
@@ -860,45 +1189,7 @@ export async function analyzeCantinaStock({
     }),
 
     /*
-     * Vendas reais.
-     *
-     * Apenas vendas concluídas da cantina selecionada.
-     */
-    prisma.saleItem.findMany({
-      where: {
-        productId: {
-          in: productIds,
-        },
-
-        sale: {
-          companyId,
-          cantinaId,
-
-          status: "COMPLETED",
-
-          createdAt: {
-            gte: start,
-            lt: nextDay,
-          },
-        },
-      },
-
-      select: {
-        productId: true,
-        quantity: true,
-
-        sale: {
-          select: {
-            createdAt: true,
-          },
-        },
-      },
-    }),
-
-    /*
      * FIFO atual.
-     *
-     * Apenas lotes da cantina selecionada.
      */
     prisma.stockBatch.findMany({
       where: {
@@ -923,9 +1214,6 @@ export async function analyzeCantinaStock({
 
     /*
      * Transferências pendentes.
-     *
-     * Apenas transferências destinadas
-     * à cantina selecionada.
      */
     prisma.stockTransferItem.findMany({
       where: {
@@ -935,9 +1223,7 @@ export async function analyzeCantinaStock({
 
         transfer: {
           companyId,
-
           destinationId: cantinaId,
-
           status: "PENDING",
         },
       },
@@ -967,72 +1253,17 @@ export async function analyzeCantinaStock({
 
   /*
    * ==========================================================
-   * VENDAS DIÁRIAS
+   * HISTÓRICO DIÁRIO BASEADO NA DISPONIBILIDADE
    * ==========================================================
    */
 
   const dailySalesMap =
-    new Map<
-      string,
-      Map<string, number>
-    >();
-
-  /*
-   * Criamos obrigatoriamente
-   * 28 dias para cada produto associado.
-   */
-  for (const productId of productIds) {
-    const days =
-      new Map<string, number>();
-
-    for (
-      let index = 0;
-      index < 28;
-      index += 1
-    ) {
-      const date =
-        addUtcDays(
-          start,
-          index
-        );
-
-      days.set(
-        utcDayKey(date),
-        0
-      );
-    }
-
-    dailySalesMap.set(
-      productId,
-      days
-    );
-  }
-
-  /*
-   * Preencher dias que realmente
-   * tiveram vendas.
-   */
-  for (const item of salesItems) {
-    const productDays =
-      dailySalesMap.get(
-        item.productId
-      );
-
-    if (!productDays) {
-      continue;
-    }
-
-    const key =
-      utcDayKey(
-        item.sale.createdAt
-      );
-
-    productDays.set(
-      key,
-      (productDays.get(key) || 0) +
-        item.quantity
-    );
-  }
+    await getAvailabilityBasedDailySalesMap({
+      companyId,
+      cantinaId,
+      productIds,
+      currentStockMap: stockMap,
+    });
 
   /*
    * ==========================================================
@@ -1072,8 +1303,7 @@ export async function analyzeCantinaStock({
       batch.remainingQuantity;
 
     current.value +=
-      batch.remainingQuantity *
-      unitCost;
+      batch.remainingQuantity * unitCost;
 
     fifoMap.set(
       batch.productId,
@@ -1112,30 +1342,21 @@ export async function analyzeCantinaStock({
 
   for (const product of products) {
     /*
-     * Série de 28 dias.
+     * Série de dias com disponibilidade real.
+     *
+     * Os dias disponíveis sem vendas continuam
+     * representados por zero.
+     *
+     * Os dias totalmente sem stock são excluídos.
      */
-    const dailyMap =
-      dailySalesMap.get(
-        product.id
-      );
-
     const dailySales =
-      dailyMap
-        ? Array.from(
-            dailyMap.values()
-          )
-        : Array<number>(28).fill(0);
+      dailySalesMap.get(product.id) || [];
 
     /*
      * Stock real.
-     *
-     * A associação já foi validada
-     * através de CantinaStock.
      */
     const currentStock =
-      stockMap.get(
-        product.id
-      ) || 0;
+      stockMap.get(product.id) || 0;
 
     /*
      * Último custo de compra.
@@ -1149,9 +1370,7 @@ export async function analyzeCantinaStock({
      * Custo FIFO atual.
      */
     const fifo =
-      fifoMap.get(
-        product.id
-      );
+      fifoMap.get(product.id);
 
     const averageUnitCost =
       fifo && fifo.quantity > 0
@@ -1162,9 +1381,7 @@ export async function analyzeCantinaStock({
      * Transferências pendentes.
      */
     const pendingQuantity =
-      pendingMap.get(
-        product.id
-      ) || 0;
+      pendingMap.get(product.id) || 0;
 
     /*
      * Previsão.
@@ -1207,13 +1424,6 @@ export async function analyzeCantinaStock({
 
     /*
      * Autonomia estimada.
-     *
-     * Exemplo:
-     *
-     * stock = 20
-     * consumo = 4/dia
-     *
-     * autonomia = 5 dias
      */
     const autonomyDays =
       inventory.averageDailyDemand > 0

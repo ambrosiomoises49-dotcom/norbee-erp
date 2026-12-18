@@ -1,5 +1,5 @@
 "use client";
-
+import { buildMonthlyReportPdf } from "@/lib/monthlyReportPdf";
 import { useI18n } from "@/lib/i18n";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
@@ -8,6 +8,7 @@ import {
   ArrowLeft,
   Store,
   Users,
+  Loader2,
   Wallet,
   ShoppingCart,
   Boxes,
@@ -154,6 +155,13 @@ type TopProductRow = {
   score: number;
 };
 
+type DestinationCantina = {
+  id: string;
+  name: string;
+  code: string;
+  status: "ACTIVE" | "INACTIVE";
+};
+
 const REPORT_ITEMS_PER_PAGE = 4;
 const MONTH_ITEMS_PER_PAGE = 6;
 const STOCK_TX_PER_PAGE = 7;
@@ -205,6 +213,21 @@ const [selectedTicketMonth, setSelectedTicketMonth] = useState<{
   monthIndex: number;
   monthName: string;
 } | null>(null);
+const [deadStockTransferMode, setDeadStockTransferMode] = useState(false);
+
+const [destinationCantinas, setDestinationCantinas] = useState<
+  DestinationCantina[]
+>([]);
+
+const [destinationId, setDestinationId] = useState("");
+
+const [selectedDeadStock, setSelectedDeadStock] = useState<
+  Record<string, number>
+>({});
+
+const [transferLoading, setTransferLoading] = useState(false);
+const [transferError, setTransferError] = useState("");
+
 
   async function loadCompanyCurrency() {
   try {
@@ -222,6 +245,7 @@ const [selectedTicketMonth, setSelectedTicketMonth] = useState<{
   }
 }
 
+
   async function loadCantina() {
     setLoading(true);
 
@@ -236,6 +260,131 @@ const [selectedTicketMonth, setSelectedTicketMonth] = useState<{
       setLoading(false);
     }
   }
+  async function openDeadStockTransferMode() {
+  setTransferError("");
+  setSelectedDeadStock({});
+  setDestinationId("");
+
+  try {
+    const res = await fetch("/api/cantinas", {
+      cache: "no-store",
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      throw new Error(
+        data.message || "Não foi possível carregar as cantinas."
+      );
+    }
+
+    const destinations = (data.cantinas || []).filter(
+      (item: DestinationCantina) =>
+        item.status === "ACTIVE" && item.id !== id
+    );
+
+    setDestinationCantinas(destinations);
+
+    if (destinations.length > 0) {
+      setDestinationId(destinations[0].id);
+    }
+
+    if (destinations.length === 0) {
+      setTransferError("Não existem outras cantinas ativas para receber o stock.");
+    }
+
+    setDeadStockTransferMode(true);
+  } catch (error) {
+    setTransferError(
+      error instanceof Error
+        ? error.message
+        : "Erro ao carregar as cantinas."
+    );
+
+    setDeadStockTransferMode(true);
+  }
+}
+
+async function submitDeadStockTransfer() {
+  const selectedItems = deadStock
+    .filter((line) => selectedDeadStock[line.productId] !== undefined)
+    .map((line) => ({
+      productId: line.productId,
+      quantity: selectedDeadStock[line.productId],
+      available: Number(line.quantity || 0),
+    }));
+
+  if (selectedItems.length === 0) {
+    setTransferError("Seleciona pelo menos um produto.");
+    return;
+  }
+
+  if (!destinationId) {
+    setTransferError("Seleciona uma cantina de destino.");
+    return;
+  }
+
+  const invalidItem = selectedItems.find(
+    (item) =>
+      !Number.isInteger(item.quantity) ||
+      item.quantity < 1 ||
+      item.quantity > item.available
+  );
+
+  if (invalidItem) {
+    setTransferError(
+      "Verifica as quantidades: devem ser inteiras e não podem ultrapassar o stock disponível."
+    );
+    return;
+  }
+
+  setTransferLoading(true);
+  setTransferError("");
+
+  try {
+    const res = await fetch(
+      "/api/stock/transfers-between-cantinas",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          sourceId: id,
+          destinationId,
+          notes: "Transferência de stock parado.",
+          items: selectedItems.map((item) => ({
+            productId: item.productId,
+            quantity: item.quantity,
+          })),
+        }),
+      }
+    );
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      throw new Error(
+        data.message || "Não foi possível realizar a transferência."
+      );
+    }
+
+    setDeadStockTransferMode(false);
+    setSelectedDeadStock({});
+    setDestinationId("");
+    setTransferError("");
+
+    await loadCantina();
+  } catch (error) {
+    setTransferError(
+      error instanceof Error
+        ? error.message
+        : "Erro ao realizar a transferência."
+    );
+  } finally {
+    setTransferLoading(false);
+  }
+}
 
  useEffect(() => {
   const timeout = setTimeout(() => {
@@ -277,19 +426,17 @@ const [selectedTicketMonth, setSelectedTicketMonth] = useState<{
   const costs = cantina?.costs || [];
   const employees = cantina?.employees || [];
   const stocks = cantina?.cantinaStocks || [];
-  const deadStock = useMemo(() => {
-  return stocks
-    .filter(
-      (stock) =>
-        Number(stock.quantity || 0) > 0 &&
-        stock.isDeadStock === true
-    )
-    .sort(
-      (a, b) =>
-        Number(b.daysWithoutSale || 0) -
-        Number(a.daysWithoutSale || 0)
-    );
-}, [stocks]);
+  const deadStock = stocks
+  .filter(
+    (stock) =>
+      Number(stock.quantity || 0) > 0 &&
+      stock.isDeadStock === true
+  )
+  .sort(
+    (a, b) =>
+      Number(b.daysWithoutSale || 0) -
+      Number(a.daysWithoutSale || 0)
+  );
   const stockWithTransfers = useMemo(() => {
   const now = new Date();
   const currentYear = now.getFullYear();
@@ -1139,68 +1286,25 @@ function downloadStockMonthlyClose() {
       .replaceAll(" ", "-")
   );
 }
-  function downloadMonthlyReport(month: string) {
+   function downloadMonthlyReport(month: string) {
     const monthIndex = monthlyRows.findIndex((row) => row.month === month);
 
     if (monthIndex === -1 || !cantina) return;
 
-    const selectedMonthSales = sales.filter((sale) => {
-  const saleDate = new Date(sale.createdAt);
-
-  return (
-    saleDate.getFullYear() === selectedYear &&
-    saleDate.getMonth() === monthIndex
-  );
-});
-
-    const total = selectedMonthSales.reduce(
-      (sum, sale) => sum + Number(sale.totalAmount || 0),
-      0
-    );
-
-    const doc = new jsPDF("landscape", "mm", "a4");
-
-    doc.setFontSize(18);
-    doc.text(`${t("monthlyReport")} - ${cantina.name}`, 14, 15);
-
-    doc.setFontSize(10);
-    doc.text(`${t("cantina")}: ${cantina.name} (${cantina.code})`, 14, 24);
-    doc.text(`${t("location")}: ${cantina.location || "-"}`, 14, 30);
-    doc.text(`${t("month")}: ${month} ${selectedYear}`, 14, 36);
-    doc.text(`${t("totalSold")}: ${formatMoney(total)}`, 14, 42);
-    doc.text(`${t("numberOfSales")}: ${selectedMonthSales.length}`, 14, 48);
-
-    autoTable(doc, {
-      startY: 56,
-      head: [
-        [
-          t("date"),
-          t("hour"),
-          t("saleNumber"),
-          t("method"),
-          t("total"),
-          t("items"),
-        ],
-      ],
-      body: selectedMonthSales.map((sale) => [
-        new Date(sale.createdAt).toLocaleDateString(locale()),
-        new Date(sale.createdAt).toLocaleTimeString(locale(), {
-          hour: "2-digit",
-          minute: "2-digit",
-        }),
-        sale.saleNumber,
-        sale.paymentMethod,
-        formatMoney(sale.totalAmount),
-        String(sale.items?.length || 0),
-      ]),
-      styles: {
-        fontSize: 8,
-        cellPadding: 2,
+    const doc = buildMonthlyReportPdf({
+      cantina: {
+        name: cantina.name,
+        code: cantina.code,
+        location: cantina.location,
       },
-      headStyles: {
-        fillColor: [18, 58, 92],
-        textColor: 255,
-      },
+      sales,
+      costs,
+      employees,
+      deadStock,
+      year: selectedYear,
+      monthIndex,
+      currency,
+      locale: locale(),
     });
 
     doc.save(
@@ -1209,7 +1313,6 @@ function downloadStockMonthlyClose() {
         .replaceAll(" ", "-")
     );
   }
-
   if (loading) {
     return (
       <div className="bg-white rounded-[20px] p-8 shadow-sm">
@@ -2007,42 +2110,68 @@ function downloadStockMonthlyClose() {
     </div>
   </div>
 )}
-          {deadStockOpen && (
+
+{deadStockOpen && (
   <div className="fixed left-[200px] top-[110px] right-0 bottom-0 z-40 bg-[#F4F7FA] p-5 overflow-hidden">
-    <div className="h-full bg-white rounded-[24px] shadow-xl flex flex-col overflow-hidden">
+    <div className="h-full bg-white rounded-xl border border-[#D6E0E8] shadow-lg flex flex-col overflow-hidden text-[#17364D]">
 
       {/* CABEÇALHO */}
-      <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100">
-        <div>
-          <div className="flex items-center gap-2">
-            <Boxes
-              size={22}
-              className="text-red-600"
-            />
-
-            <h2 className="text-2xl font-bold text-red-600">
-              {t("deadStock")}
-            </h2>
+      <div className="shrink-0 flex items-center justify-between gap-3 px-6 py-3 border-b border-[#DCE4EB]">
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#FCE8E6] text-[#B73D35]">
+            <Boxes size={19} />
           </div>
 
-          <p className="text-sm text-slate-500 mt-1">
-            {cantina.name} — {cantina.code}
-          </p>
+          <h2 className="truncate text-[17px] font-bold tracking-tight text-[#17364D]">
+            {t("deadStock")}
+          </h2>
+
+          <div className="hidden min-w-0 border-l border-[#DCE4EB] pl-4 md:block">
+            <p className="truncate text-[12px] font-semibold text-[#17364D]">
+              {cantina.name}
+            </p>
+
+            <p className="mt-0.5 text-[10px] text-[#7B90A0]">
+              Código: {cantina.code || "—"}
+            </p>
+          </div>
         </div>
 
-        <button
-          type="button"
-          onClick={() =>
-            setDeadStockOpen(false)
-          }
-          className="p-2 rounded-xl hover:bg-slate-100 text-slate-500 hover:text-slate-800"
-        >
-          <X size={24} />
-        </button>
+        <div className="flex items-center gap-2">
+
+          {!deadStockTransferMode && deadStock.length > 0 && (
+            <button
+              type="button"
+              onClick={openDeadStockTransferMode}
+              style={{ backgroundColor: "#087F68", color: "#FFFFFF" }}
+              className="inline-flex h-9 shrink-0 items-center gap-2 rounded-md px-4 text-[12px] font-semibold transition hover:brightness-90"
+            >
+              <Boxes size={15} />
+              Transferir
+            </button>
+          )}
+
+          <button
+            type="button"
+            aria-label="Fechar"
+            title="Fechar"
+            onClick={() => {
+              setDeadStockOpen(false);
+              setDeadStockTransferMode(false);
+              setSelectedDeadStock({});
+              setTransferError("");
+            }}
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-red-600 transition hover:bg-red-50 hover:text-red-700"
+          >
+            <X size={21} strokeWidth={2.4} />
+          </button>
+
+        </div>
       </div>
 
-      {/* CONTEÚDO */}
-      <div className="flex-1 p-6 overflow-auto">
+      {/* CONTEÚDO (zona com scroll) */}
+      <div className="flex-1 min-h-0 p-6 overflow-auto">
+
         {deadStock.length === 0 ? (
           <Empty
             icon={<PackageCheck size={46} />}
@@ -2050,102 +2179,329 @@ function downloadStockMonthlyClose() {
           />
         ) : (
           <>
-            <div className="flex items-center justify-between mb-4">
-              <p className="text-sm text-slate-500">
-                {deadStock.length}{" "}
-                {deadStock.length === 1
-                  ? t("product")
-                  : t("products")}
-              </p>
+            {/* MODO NORMAL */}
+            {!deadStockTransferMode && (
+              <>
+                <div className="mb-3 flex items-center justify-between">
+                  <p className="text-[12px] font-medium text-[#667D90]">
+                    <span className="font-bold text-[#17364D]">
+                      {deadStock.length}
+                    </span>{" "}
+                    {deadStock.length === 1
+                      ? t("product")
+                      : t("products")}
+                  </p>
 
-              <span className="rounded-full bg-red-50 px-4 py-2 text-xs font-bold text-red-600">
-                ≥ 40 {t("days")}
-              </span>
-            </div>
+                  <span className="rounded-md bg-[#FCE8E6] px-2.5 py-1 text-[11px] font-semibold tabular-nums text-[#B73D35]">
+                    ≥ 40 {t("days")}
+                  </span>
+                </div>
 
-            <div className="overflow-x-auto rounded-[18px] border">
-              <table className="w-full min-w-[850px] text-left text-sm">
-                <thead className="bg-slate-50 text-slate-500 sticky top-0">
-                  <tr>
-                    <th className="px-5 py-4">
-                      {t("product")}
-                    </th>
+                <div className="overflow-x-auto rounded-xl border border-[#D6E0E8]">
+                  <table className="w-full min-w-[750px] table-fixed border-collapse text-center">
+                    <thead className="bg-[#123A5C] text-[11px] uppercase tracking-wide text-white">
+                      <tr>
+                        <th className="w-[32%] border-b border-r border-[#365B78] px-3 py-2 text-left">
+                          {t("product")}
+                        </th>
 
-                    <th className="px-5 py-4">
-                      {t("code")}
-                    </th>
+                        <th className="w-[16%] border-b border-r border-[#365B78] px-3 py-2">
+                          {t("code")}
+                        </th>
 
-                    <th className="px-5 py-4 text-right">
-                      {t("qty")}
-                    </th>
+                        <th className="w-[12%] border-b border-r border-[#365B78] px-3 py-2">
+                          {t("qty")}
+                        </th>
 
-                    <th className="px-5 py-4 text-right">
-                      {t("daysWithoutSale")}
-                    </th>
+                        <th className="w-[20%] border-b border-r border-[#365B78] px-3 py-2">
+                          {t("daysWithoutSale")}
+                        </th>
 
-                    <th className="px-5 py-4 text-right">
-                      {t("lastSale")}
-                    </th>
-                  </tr>
-                </thead>
+                        <th className="w-[20%] border-b border-[#365B78] px-3 py-2">
+                          {t("lastSale")}
+                        </th>
+                      </tr>
+                    </thead>
 
-                <tbody className="divide-y divide-slate-100">
-                  {deadStock.map((line) => (
-                    <tr
-                      key={line.id}
-                      className="hover:bg-red-50/30"
-                    >
-                      <td className="px-5 py-4">
-                        <div className="flex items-center gap-3">
-                          <div className="w-9 h-9 rounded-[12px] bg-red-50 flex items-center justify-center">
-                            <Boxes
-                              size={17}
-                              className="text-red-600"
-                            />
-                          </div>
+                    <tbody>
+                      {deadStock.map((line) => (
+                        <tr
+                          key={line.id}
+                          className="text-[12px] transition-colors hover:bg-[#F8FAFC]"
+                        >
+                          <td className="border-b border-r border-[#DCE4EB] px-3 py-2 text-left">
+                            <p className="truncate font-semibold text-[#17364D]">
+                              {line.product?.name || "-"}
+                            </p>
+                          </td>
 
-                          <span className="font-semibold text-slate-800">
-                            {line.product?.name ||
-                              t("unknownProduct")}
-                          </span>
-                        </div>
-                      </td>
+                          <td className="border-b border-r border-[#DCE4EB] px-3 py-2 text-[#667D90]">
+                            {line.product?.internalCode || "-"}
+                          </td>
 
-                      <td className="px-5 py-4 text-slate-500">
-                        {line.product?.internalCode ||
-                          "-"}
-                      </td>
+                          <td className="border-b border-r border-[#DCE4EB] px-3 py-2 font-bold tabular-nums text-[#17364D]">
+                            {line.quantity}
+                          </td>
 
-                      <td className="px-5 py-4 text-right">
-                        <span className="inline-flex min-w-[65px] justify-center rounded-full bg-slate-100 px-3 py-1.5 font-bold text-slate-700">
-                          {line.quantity}
-                        </span>
-                      </td>
+                          <td className="border-b border-r border-[#DCE4EB] px-3 py-2">
+                            <span className="inline-block rounded-md bg-[#FCE8E6] px-2 py-0.5 font-semibold tabular-nums text-[#B73D35]">
+                              {line.daysWithoutSale || 0} {t("days")}
+                            </span>
+                          </td>
 
-                      <td className="px-5 py-4 text-right">
-                        <span className="inline-flex min-w-[90px] justify-center rounded-full bg-red-50 px-3 py-1.5 font-bold text-red-600">
-                          {line.daysWithoutSale || 0}{" "}
-                          {t("days")}
-                        </span>
-                      </td>
+                          <td className="border-b border-[#DCE4EB] px-3 py-2 tabular-nums text-[#667D90]">
+                            {line.lastSaleAt
+                              ? new Date(
+                                  line.lastSaleAt
+                                ).toLocaleDateString(
+                                  locale()
+                                )
+                              : t("neverSold")}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
+            )}
 
-                      <td className="px-5 py-4 text-right text-slate-500">
-                        {line.lastSaleAt
-                          ? new Date(
-                              line.lastSaleAt
-                            ).toLocaleDateString(
-                              locale()
-                            )
-                          : t("neverSold")}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            {/* MODO DE TRANSFERÊNCIA */}
+            {deadStockTransferMode && (
+              <>
+
+                {/* DESTINO */}
+                <div className="mb-4 max-w-md">
+                  <label className="mb-1.5 block text-[12px] font-semibold text-[#17364D]">
+                    Cantina de destino
+                  </label>
+
+                  <select
+                    value={destinationId}
+                    onChange={(e) => setDestinationId(e.target.value)}
+                    disabled={destinationCantinas.length === 0}
+                    className="h-9 w-full rounded-md border border-[#AFC0CD] bg-white px-3 text-[12px] font-medium text-[#17364D] outline-none focus:border-[#087F68] focus:ring-1 focus:ring-[#087F68]/20 disabled:bg-slate-100 disabled:text-slate-400"
+                  >
+                    <option value="">
+                      Selecionar cantina
+                    </option>
+
+                    {destinationCantinas.map((destination) => (
+                      <option
+                        key={destination.id}
+                        value={destination.id}
+                      >
+                        {destination.name} — {destination.code}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* PRODUTOS */}
+                <div className="overflow-x-auto rounded-xl border border-[#D6E0E8]">
+                  <table className="w-full min-w-[850px] table-fixed border-collapse text-center">
+                    <thead className="bg-[#123A5C] text-[11px] uppercase tracking-wide text-white">
+                      <tr>
+                        <th className="w-[10%] border-b border-r border-[#365B78] px-3 py-2">
+                          Selecionar
+                        </th>
+
+                        <th className="w-[30%] border-b border-r border-[#365B78] px-3 py-2 text-left">
+                          {t("product")}
+                        </th>
+
+                        <th className="w-[15%] border-b border-r border-[#365B78] px-3 py-2">
+                          {t("code")}
+                        </th>
+
+                        <th className="w-[15%] border-b border-r border-[#365B78] px-3 py-2">
+                          Stock parado
+                        </th>
+
+                        <th className="w-[30%] border-b border-[#365B78] px-3 py-2">
+                          Quantidade a transferir
+                        </th>
+                      </tr>
+                    </thead>
+
+                    <tbody>
+                      {deadStock.map((line) => {
+                        const isSelected =
+                          selectedDeadStock[line.productId] !== undefined;
+
+                        return (
+                          <tr
+                            key={line.id}
+                            className={`text-[12px] transition-colors ${
+                              isSelected
+                                ? "bg-[#F0FAF6]"
+                                : "hover:bg-[#F8FAFC]"
+                            }`}
+                          >
+                            <td className="border-b border-r border-[#DCE4EB] px-3 py-2">
+                              <input
+                                type="checkbox"
+                                checked={isSelected}
+                                onChange={(e) => {
+                                  setSelectedDeadStock((previous) => {
+                                    const updated = { ...previous };
+
+                                    if (e.target.checked) {
+                                      updated[line.productId] = 1;
+                                    } else {
+                                      delete updated[line.productId];
+                                    }
+
+                                    return updated;
+                                  });
+                                }}
+                                className="h-4 w-4 cursor-pointer align-middle accent-[#087F68]"
+                              />
+                            </td>
+
+                            <td className="border-b border-r border-[#DCE4EB] px-3 py-2 text-left">
+                              <p className="truncate font-semibold text-[#17364D]">
+                                {line.product?.name || "-"}
+                              </p>
+                            </td>
+
+                            <td className="border-b border-r border-[#DCE4EB] px-3 py-2 text-[#667D90]">
+                              {line.product?.internalCode || "-"}
+                            </td>
+
+                            <td className="border-b border-r border-[#DCE4EB] px-3 py-2 font-bold tabular-nums text-[#17364D]">
+                              {line.quantity}
+                            </td>
+
+                            <td className="border-b border-[#DCE4EB] px-3 py-2">
+                              {/* Largura total fixa (input + "/ qtd") para todas as linhas ficarem iguais */}
+                              <div className="mx-auto flex w-[150px] items-center gap-2">
+                                <input
+                                  type="number"
+                                  min={1}
+                                  max={Number(line.quantity)}
+                                  step={1}
+                                  disabled={!isSelected}
+                                  value={
+                                    isSelected
+                                      ? selectedDeadStock[line.productId]
+                                      : ""
+                                  }
+                                  onChange={(e) => {
+                                    const value =
+                                      e.target.value === ""
+                                        ? 0
+                                        : Number(e.target.value);
+
+                                    setSelectedDeadStock((previous) => ({
+                                      ...previous,
+                                      [line.productId]: value,
+                                    }));
+                                  }}
+                                  className="h-8 w-[88px] shrink-0 rounded-md border border-[#94CAB8] bg-white px-2 text-center text-[12px] font-bold tabular-nums text-[#087F68] outline-none focus:border-[#087F68] focus:ring-1 focus:ring-[#087F68]/20 disabled:border-[#DCE4EB] disabled:bg-slate-100 disabled:font-medium disabled:text-slate-400"
+                                />
+
+                                <span className="w-[48px] shrink-0 truncate text-left text-[11px] tabular-nums text-[#7B90A0]">
+                                  / {line.quantity}
+                                </span>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </>
+            )}
           </>
         )}
       </div>
+
+      {/* RODAPÉ FIXO (fora do scroll): RESUMO + ERRO + BOTÕES */}
+      {deadStock.length > 0 && deadStockTransferMode && (
+        <div className="shrink-0 border-t border-[#DCE4EB] bg-white px-6 py-3">
+
+          {/* ERRO */}
+          {transferError && (
+            <div className="mb-3 rounded-lg border border-red-100 bg-red-50 px-4 py-2.5 text-[12px] font-medium text-red-700">
+              {transferError}
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center justify-between gap-3">
+
+            {/* RESUMO */}
+            <div className="flex items-center gap-3">
+              <div className="rounded-lg border border-[#DCE4EB] bg-[#F8FAFC] px-4 py-1.5">
+                <p className="text-[10px] text-[#7B90A0]">
+                  Produtos selecionados
+                </p>
+
+                <p className="text-[15px] font-bold tabular-nums text-[#17364D]">
+                  {
+                    Object.keys(selectedDeadStock).length
+                  }
+                </p>
+              </div>
+
+              <div className="rounded-lg border border-[#DCE4EB] bg-[#F8FAFC] px-4 py-1.5">
+                <p className="text-[10px] text-[#7B90A0]">
+                  Quantidade total
+                </p>
+
+                <p className="text-[15px] font-bold tabular-nums text-[#17364D]">
+                  {Object.values(selectedDeadStock).reduce(
+                    (total, quantity) => total + Number(quantity || 0),
+                    0
+                  )}
+                </p>
+              </div>
+            </div>
+
+            {/* BOTÕES */}
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={transferLoading}
+                onClick={() => {
+                  setDeadStockTransferMode(false);
+                  setSelectedDeadStock({});
+                  setTransferError("");
+                }}
+                className="h-9 rounded-md border border-[#C6D3DE] bg-white px-4 text-[12px] font-medium text-[#123A5C] transition hover:bg-[#F2F6F9] disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Cancelar
+              </button>
+
+              <button
+                type="button"
+                onClick={submitDeadStockTransfer}
+                disabled={
+                  transferLoading ||
+                  Object.keys(selectedDeadStock).length === 0 ||
+                  !destinationId
+                }
+                style={{ backgroundColor: "#087F68", color: "#FFFFFF" }}
+                className="inline-flex h-9 shrink-0 items-center gap-2 rounded-md px-5 text-[12px] font-semibold transition hover:brightness-90 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:brightness-100"
+              >
+                {transferLoading ? (
+                  <>
+                    <Loader2 size={15} className="animate-spin" />
+                    A transferir...
+                  </>
+                ) : (
+                  <>
+                    <Boxes size={15} />
+                    Confirmar transferência
+                  </>
+                )}
+              </button>
+            </div>
+
+          </div>
+        </div>
+      )}
     </div>
   </div>
 )}
@@ -2889,3 +3245,4 @@ function Empty({ text, icon }: { text: string; icon?: React.ReactNode }) {
     </div>
   );
 }
+

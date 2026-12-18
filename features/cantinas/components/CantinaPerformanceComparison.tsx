@@ -450,7 +450,11 @@ export default function CantinaPerformanceComparison({
                   <BarChart data={chartData}>
                     <CartesianGrid strokeDasharray="3 3" />
                     <XAxis dataKey="period" />
-                    <YAxis />
+                    <YAxis width={85}
+                            tickMargin={8}
+                            tickFormatter={(value) =>
+                              new Intl.NumberFormat("pt-PT").format(value)
+                            }/>
                     <Tooltip />
                     <Legend />
                     {selectedCantinaNames.map((name, index) => (
@@ -466,7 +470,11 @@ export default function CantinaPerformanceComparison({
                   <LineChart data={chartData}>
                     <CartesianGrid strokeDasharray="3 3" />
                     <XAxis dataKey="period" />
-                    <YAxis />
+                    <YAxis width={85}
+                            tickMargin={8}
+                            tickFormatter={(value) =>
+                              new Intl.NumberFormat("pt-PT").format(value)
+                            }/>
                     <Tooltip />
                     <Legend />
                     {selectedCantinaNames.map((name, index) => (
@@ -484,7 +492,11 @@ export default function CantinaPerformanceComparison({
                   <AreaChart data={chartData}>
                     <CartesianGrid strokeDasharray="3 3" />
                     <XAxis dataKey="period" />
-                    <YAxis />
+                    <YAxis width={85}
+                            tickMargin={8}
+                            tickFormatter={(value) =>
+                              new Intl.NumberFormat("pt-PT").format(value)
+                            }/>
                     <Tooltip />
                     <Legend />
                     {selectedCantinaNames.map((name, index) => (

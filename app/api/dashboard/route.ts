@@ -1,3 +1,4 @@
+
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth";
@@ -18,13 +19,17 @@ type SaleItemRow = {
 type SaleRow = {
   totalAmount: DecimalLike | number | null;
   createdAt: Date;
-  items?: SaleItemRow[];
+  items: SaleItemRow[];
+  cantina: {
+    id: string;
+    name: string;
+    code: string;
+  } | null;
 };
 
 type CostRow = {
   amount: DecimalLike | number | null;
-
-  category?: {
+  category: {
     name: string;
   } | null;
 };
@@ -45,11 +50,6 @@ type CantinaRow = {
   id: string;
   name: string;
   code: string;
-  sales: SaleRow[];
-};
-
-type EmployeeRow = {
-  status: string;
 };
 
 function startOfMonth(date: Date) {
@@ -72,77 +72,107 @@ function startOfToday() {
 
 export async function GET() {
   try {
-    const session =
-      await requireAdmin();
+    /*
+     * ========================================================
+     * AUTENTICAÇÃO
+     * ========================================================
+     */
 
-    const now =
-      new Date();
+    const session = await requireAdmin();
 
-    const monthStart =
-      startOfMonth(now);
-    const yearStart =
-  new Date(
-    now.getFullYear(),
-    0,
-    1
-  );
-    const todayStart =
-      startOfToday();
+    const now = new Date();
+
+    const monthStart = startOfMonth(now);
+
+    const yearStart = new Date(
+      now.getFullYear(),
+      0,
+      1
+    );
+
+    const todayStart = startOfToday();
+
+    /*
+     * ========================================================
+     * CONSULTAS PRINCIPAIS
+     *
+     * Todas as consultas são executadas em paralelo.
+     *
+     * Eliminámos:
+     * - Consulta separada das vendas de hoje.
+     * - Segunda consulta ao stock central.
+     * - Consulta de vendas através da relação das cantinas.
+     *
+     * O isolamento por empresa é mantido em todas as consultas.
+     * ========================================================
+     */
 
     const [
       financialAccounts,
       monthSales,
       yearSales,
-      todaySales,
       monthCosts,
       centralStocks,
-      lowStocks,
       cantinas,
       events,
       transactions,
-      employees,
+      activeEmployees,
       purchases,
     ] = await Promise.all([
+
       /*
-       * ========================================================
+       * ======================================================
        * CONTAS FINANCEIRAS
-       * ========================================================
+       * ======================================================
        */
+
       prisma.financialAccount.findMany({
         where: {
-          companyId:
-            session.companyId,
+          companyId: session.companyId,
+          status: "ACTIVE",
+        },
 
-          status:
-            "ACTIVE",
+        select: {
+          balance: true,
         },
       }),
 
       /*
-       * ========================================================
+       * ======================================================
        * VENDAS DO MÊS
-       * ========================================================
+       *
+       * Incluímos:
+       * - Total da venda.
+       * - Data da venda.
+       * - Custo FIFO e quantidade de cada artigo.
+       * - Identificação da cantina.
+       *
+       * Os artigos são necessários para preservar o cálculo
+       * do custo da mercadoria efetivamente vendida.
+       * ======================================================
        */
+
       prisma.sale.findMany({
         where: {
-          companyId:
-            session.companyId,
-
-          status:
-            "COMPLETED",
+          companyId: session.companyId,
+          status: "COMPLETED",
 
           createdAt: {
-            gte:
-              monthStart,
-
-            lte:
-              now,
+            gte: monthStart,
+            lte: now,
           },
         },
 
-        include: {
-          items:
-            true,
+        select: {
+          totalAmount: true,
+          createdAt: true,
+
+          items: {
+            select: {
+              unitCost: true,
+              quantity: true,
+            },
+          },
 
           cantina: {
             select: {
@@ -153,687 +183,552 @@ export async function GET() {
           },
         },
       }),
- /*
- * ========================================================
- * VENDAS DO ANO - APENAS PARA O GRÁFICO
- * ========================================================
- */
-          prisma.sale.findMany({
-            where: {
-              companyId:
-                session.companyId,
 
-              status:
-                "COMPLETED",
-
-              createdAt: {
-                gte:
-                  yearStart,
-
-                lte:
-                  now,
-              },
-            },
-
-            select: {
-              totalAmount:
-                true,
-
-              createdAt:
-                true,
-            },
-          }),
       /*
-       * ========================================================
-       * VENDAS DE HOJE
-       * ========================================================
+       * ======================================================
+       * VENDAS DO ANO
+       *
+       * Utilizadas exclusivamente no gráfico mensal.
+       * ======================================================
        */
+
       prisma.sale.findMany({
         where: {
-          companyId:
-            session.companyId,
-
-          status:
-            "COMPLETED",
+          companyId: session.companyId,
+          status: "COMPLETED",
 
           createdAt: {
-            gte:
-              todayStart,
-
-            lte:
-              now,
+            gte: yearStart,
+            lte: now,
           },
+        },
+
+        select: {
+          totalAmount: true,
+          createdAt: true,
         },
       }),
 
       /*
-       * ========================================================
+       * ======================================================
        * CUSTOS PAGOS DO MÊS
        *
-       * Incluímos a categoria porque precisamos distinguir:
+       * Apenas os campos necessários são carregados.
        *
-       * - custos/despesas operacionais
-       * - antigos custos automáticos "Compra de mercadoria"
-       *
-       * A compra principal da mercadoria NÃO deve ser
-       * descontada aqui porque o custo já entra pelo FIFO.
-       * ========================================================
+       * Mantemos a distinção da categoria
+       * "Compra de mercadoria".
+       * ======================================================
        */
+
       prisma.cost.findMany({
         where: {
-          companyId:
-            session.companyId,
-
-          paymentStatus:
-            "PAID",
+          companyId: session.companyId,
+          paymentStatus: "PAID",
 
           costDate: {
-            gte:
-              monthStart,
-
-            lte:
-              now,
+            gte: monthStart,
+            lte: now,
           },
         },
 
-        include: {
-          category:
-            true,
-        },
-      }),
+        select: {
+          amount: true,
 
-      /*
-       * ========================================================
-       * STOCK CENTRAL
-       * ========================================================
-       */
-      prisma.centralStock.findMany({
-        where: {
-          companyId:
-            session.companyId,
-        },
-
-        include: {
-          product:
-            true,
-        },
-      }),
-
-      /*
-       * ========================================================
-       * STOCK BAIXO
-       * ========================================================
-       */
-      prisma.centralStock.findMany({
-        where: {
-          companyId:
-            session.companyId,
-        },
-
-        include: {
-          product:
-            true,
-        },
-      }),
-
-      /*
-       * ========================================================
-       * CANTINAS
-       * ========================================================
-       */
-      prisma.cantina.findMany({
-        where: {
-          companyId:
-            session.companyId,
-        },
-
-        include: {
-          sales: {
-            where: {
-              createdAt: {
-                gte:
-                  monthStart,
-
-                lte:
-                  now,
-              },
-
-              status:
-                "COMPLETED",
+          category: {
+            select: {
+              name: true,
             },
           },
         },
       }),
 
       /*
-       * ========================================================
-       * EVENTOS
-       * ========================================================
+       * ======================================================
+       * STOCK CENTRAL
+       *
+       * Uma única consulta serve para:
+       * - Valor do stock.
+       * - Lucro potencial.
+       * - Produtos com stock baixo.
+       * ======================================================
        */
+
+      prisma.centralStock.findMany({
+        where: {
+          companyId: session.companyId,
+        },
+
+        select: {
+          id: true,
+          quantity: true,
+          avgCost: true,
+
+          product: {
+            select: {
+              name: true,
+              salePrice: true,
+              minStock: true,
+            },
+          },
+        },
+      }),
+
+      /*
+       * ======================================================
+       * CANTINAS
+       *
+       * As vendas já estão carregadas em monthSales.
+       * Aqui precisamos apenas da identificação.
+       * ======================================================
+       */
+
+      prisma.cantina.findMany({
+        where: {
+          companyId: session.companyId,
+        },
+
+        select: {
+          id: true,
+          name: true,
+          code: true,
+        },
+      }),
+
+      /*
+       * ======================================================
+       * EVENTOS
+       * ======================================================
+       */
+
       prisma.event.findMany({
         where: {
-          companyId:
-            session.companyId,
-
-          status:
-            "PENDING",
+          companyId: session.companyId,
+          status: "PENDING",
 
           eventDate: {
-            gte:
-              now,
+            gte: now,
           },
         },
 
         orderBy: {
-          eventDate:
-            "asc",
+          eventDate: "asc",
         },
 
-        take:
-          6,
+        take: 6,
       }),
 
       /*
-       * ========================================================
+       * ======================================================
        * ÚLTIMAS TRANSAÇÕES
-       * ========================================================
+       * ======================================================
        */
+
       prisma.financeTransaction.findMany({
         where: {
-          companyId:
-            session.companyId,
+          companyId: session.companyId,
         },
 
         orderBy: {
-          date:
-            "desc",
+          date: "desc",
         },
 
-        take:
-          6,
+        take: 6,
       }),
 
       /*
-       * ========================================================
-       * FUNCIONÁRIOS
-       * ========================================================
+       * ======================================================
+       * FUNCIONÁRIOS ATIVOS
+       *
+       * Não precisamos de carregar todos os funcionários.
+       * ======================================================
        */
-      prisma.employee.findMany({
+
+      prisma.employee.count({
         where: {
-          companyId:
-            session.companyId,
+          companyId: session.companyId,
+          status: "ACTIVE",
         },
       }),
 
       /*
-       * ========================================================
+       * ======================================================
        * ÚLTIMAS COMPRAS
-       * ========================================================
+       * ======================================================
        */
+
       prisma.purchase.findMany({
         where: {
-          companyId:
-            session.companyId,
+          companyId: session.companyId,
         },
 
         orderBy: {
-          createdAt:
-            "desc",
+          createdAt: "desc",
         },
 
-        take:
-          5,
+        take: 5,
       }),
     ]);
 
     /*
-     * ==========================================================
+     * ========================================================
      * CAIXA ATUAL
      *
-     * Soma do saldo de todas as contas financeiras ativas.
-     * ==========================================================
+     * Soma dos saldos das contas financeiras ativas.
+     * ========================================================
      */
 
-    const cashBalance =
-      financialAccounts.reduce(
-        (
-          sum: number,
-          account: FinancialAccountRow
-        ) =>
-          sum +
-          Number(
-            account.balance ||
-              0
-          ),
-        0
-      );
+    const cashBalance = financialAccounts.reduce(
+      (
+        sum: number,
+        account: FinancialAccountRow
+      ) =>
+        sum +
+        Number(account.balance || 0),
+      0
+    );
 
     /*
-     * ==========================================================
+     * ========================================================
      * VENDAS DO MÊS
-     * ==========================================================
+     * ========================================================
      */
 
-    const salesMonthTotal =
-      monthSales.reduce(
-        (
-          sum: number,
-          sale: SaleRow
-        ) =>
-          sum +
-          Number(
-            sale.totalAmount ||
-              0
-          ),
-        0
-      );
+    const salesMonthTotal = monthSales.reduce(
+      (
+        sum: number,
+        sale: SaleRow
+      ) =>
+        sum +
+        Number(sale.totalAmount || 0),
+      0
+    );
 
     /*
-     * ==========================================================
-     * VENDAS DO DIA
-     * ==========================================================
+     * ========================================================
+     * VENDAS DE HOJE
+     *
+     * Utilizamos as vendas do mês já carregadas.
+     * Não é necessária uma segunda consulta à base de dados.
+     * ========================================================
      */
 
-    const salesTodayTotal =
-      todaySales.reduce(
-        (
-          sum: number,
-          sale: SaleRow
-        ) =>
+    const salesTodayTotal = monthSales.reduce(
+      (
+        sum: number,
+        sale: SaleRow
+      ) => {
+        if (sale.createdAt < todayStart) {
+          return sum;
+        }
+
+        return (
           sum +
-          Number(
-            sale.totalAmount ||
-              0
-          ),
-        0
-      );
+          Number(sale.totalAmount || 0)
+        );
+      },
+      0
+    );
 
     /*
-     * ==========================================================
+     * ========================================================
      * CUSTO DA MERCADORIA VENDIDA
      *
-     * Apenas produtos efetivamente vendidos no mês.
+     * Mantemos exatamente o cálculo FIFO:
      *
-     * O custo é:
+     * unitCost × quantity
      *
-     * unitCost FIFO
-     * ×
-     * quantidade vendida
-     *
-     * Não é o valor total das compras realizadas.
-     * ==========================================================
+     * ========================================================
      */
 
-    const merchandiseCost =
-      monthSales.reduce(
-        (
-          saleSum: number,
-          sale: SaleRow
-        ) => {
-          const itemCost =
-            (
-              sale.items ||
-              []
-            ).reduce(
-              (
-                itemSum: number,
-                item: SaleItemRow
-              ) =>
-                itemSum +
-                Number(
-                  item.unitCost ||
-                    0
-                ) *
-                  Number(
-                    item.quantity ||
-                      0
-                  ),
-              0
-            );
-
-          return (
-            saleSum +
-            itemCost
-          );
-        },
-        0
-      );
-
-    /*
-     * ==========================================================
-     * CUSTOS OPERACIONAIS DO MÊS
-     *
-     * IMPORTANTE:
-     *
-     * Antigas versões do sistema criavam:
-     *
-     * Cost:
-     * "Compra de mercadoria"
-     *
-     * e simultaneamente criavam o custo FIFO.
-     *
-     * Se incluirmos esse Cost no lucro líquido,
-     * descontamos a mercadoria duas vezes:
-     *
-     * 1. pelo FIFO
-     * 2. pelo Cost automático da compra
-     *
-     * Portanto ignoramos APENAS essa categoria histórica.
-     *
-     * Transporte e outros custos continuam incluídos.
-     * ==========================================================
-     */
-
-    const costsMonthTotal =
-      monthCosts
-        .filter(
+    const merchandiseCost = monthSales.reduce(
+      (
+        saleSum: number,
+        sale: SaleRow
+      ) => {
+        const itemCost = sale.items.reduce(
           (
-            cost: CostRow
-          ) => {
-            const categoryName =
-              cost.category?.name
-                ?.trim()
-                .toLowerCase();
-
-            return (
-              categoryName !==
-              "compra de mercadoria"
-            );
-          }
-        )
-        .reduce(
-          (
-            sum: number,
-            cost: CostRow
+            itemSum: number,
+            item: SaleItemRow
           ) =>
-            sum +
-            Number(
-              cost.amount ||
-                0
-            ),
+            itemSum +
+            Number(item.unitCost || 0) *
+            Number(item.quantity || 0),
           0
         );
 
+        return saleSum + itemCost;
+      },
+      0
+    );
+
     /*
-     * ==========================================================
-     * LUCRO BRUTO
+     * ========================================================
+     * CUSTOS OPERACIONAIS DO MÊS
      *
-     * Vendas
-     * -
-     * custo FIFO da mercadoria efetivamente vendida
-     * ==========================================================
+     * Excluímos apenas a categoria histórica
+     * "Compra de mercadoria".
+     *
+     * Evitamos descontar duas vezes a mercadoria:
+     * 1. Pelo custo FIFO.
+     * 2. Pelo custo automático da compra.
+     * ========================================================
+     */
+
+    const costsMonthTotal = monthCosts
+      .filter(
+        (
+          cost: CostRow
+        ) => {
+          const categoryName =
+            cost.category?.name
+              ?.trim()
+              .toLowerCase();
+
+          return (
+            categoryName !== "compra de mercadoria"
+          );
+        }
+      )
+      .reduce(
+        (
+          sum: number,
+          cost: CostRow
+        ) =>
+          sum +
+          Number(cost.amount || 0),
+        0
+      );
+
+    /*
+     * ========================================================
+     * LUCRO BRUTO
+     * ========================================================
      */
 
     const grossProfit =
-      salesMonthTotal -
-      merchandiseCost;
+      salesMonthTotal - merchandiseCost;
 
     /*
-     * ==========================================================
+     * ========================================================
      * LUCRO LÍQUIDO
-     *
-     * Lucro bruto
-     * -
-     * custos/despesas operacionais pagos
-     *
-     * NÃO voltamos a adicionar merchandiseCost.
-     * ==========================================================
+     * ========================================================
      */
 
     const netProfit =
-      grossProfit -
-      costsMonthTotal;
+      grossProfit - costsMonthTotal;
 
     /*
-     * ==========================================================
+     * ========================================================
      * VALOR DO STOCK CENTRAL
-     * ==========================================================
+     * ========================================================
      */
 
-    const stockValue =
-      centralStocks.reduce(
+    const stockValue = centralStocks.reduce(
+      (
+        sum: number,
+        stock: CentralStockRow
+      ) =>
+        sum +
+        Number(stock.quantity || 0) *
+        Number(stock.avgCost || 0),
+      0
+    );
+
+    /*
+     * ========================================================
+     * LUCRO POTENCIAL DO STOCK CENTRAL
+     * ========================================================
+     */
+
+    const potentialProfit = centralStocks.reduce(
+      (
+        sum: number,
+        stock: CentralStockRow
+      ) => {
+        const quantity =
+          Number(stock.quantity || 0);
+
+        const salePrice =
+          Number(stock.product.salePrice || 0);
+
+        const avgCost =
+          Number(stock.avgCost || 0);
+
+        return (
+          sum +
+          quantity * (salePrice - avgCost)
+        );
+      },
+      0
+    );
+
+    /*
+     * ========================================================
+     * STOCK BAIXO
+     *
+     * Utilizamos centralStocks.
+     * Não fazemos uma segunda consulta.
+     * ========================================================
+     */
+
+    const allLowStockRows = centralStocks
+      .filter(
         (
-          sum: number,
           stock: CentralStockRow
         ) =>
-          sum +
-          Number(
-            stock.quantity ||
-              0
-          ) *
-            Number(
-              stock.avgCost ||
-                0
-            ),
-        0
-      );
-
-    /*
-     * ==========================================================
-     * LUCRO POTENCIAL DO STOCK CENTRAL
-     * ==========================================================
-     */
-
-    const potentialProfit =
-      centralStocks.reduce(
+          Number(stock.quantity || 0) <=
+          Number(stock.product.minStock || 0)
+      )
+      .map(
         (
-          sum: number,
           stock: CentralStockRow
-        ) => {
-          const quantity =
-            Number(
-              stock.quantity ||
-                0
-            );
+        ) => ({
+          id: stock.id,
 
-          const salePrice =
-            Number(
-              stock.product
-                .salePrice ||
-                0
-            );
+          productName:
+            stock.product.name,
 
-          const avgCost =
-            Number(
-              stock.avgCost ||
-                0
-            );
+          quantity:
+            Number(stock.quantity || 0),
 
-          return (
-            sum +
-            quantity *
-              (
-                salePrice -
-                avgCost
-              )
-          );
-        },
-        0
+          minStock:
+            Number(stock.product.minStock || 0),
+        })
       );
-
-    /*
-     * ==========================================================
-     * STOCK BAIXO
-     * ==========================================================
-     */
-
-    const allLowStockRows =
-      lowStocks
-        .filter(
-          (
-            stock: CentralStockRow
-          ) =>
-            Number(
-              stock.quantity ||
-                0
-            ) <=
-            Number(
-              stock.product
-                .minStock ||
-                0
-            )
-        )
-        .map(
-          (
-            stock: CentralStockRow
-          ) => ({
-            id:
-              stock.id,
-
-            productName:
-              stock.product.name,
-
-            quantity:
-              Number(
-                stock.quantity ||
-                  0
-              ),
-
-            minStock:
-              Number(
-                stock.product
-                  .minStock ||
-                  0
-              ),
-          })
-        );
 
     const lowStockRows =
-      allLowStockRows.slice(
-        0,
-        5
-      );
+      allLowStockRows.slice(0, 5);
 
     const lowStockCount =
       allLowStockRows.length;
 
     /*
-     * ==========================================================
+     * ========================================================
      * RANKING DE CANTINAS
-     * ==========================================================
+     *
+     * As vendas são agrupadas em memória a partir de
+     * monthSales, evitando carregar novamente as vendas
+     * através da relação cantina.sales.
+     *
+     * Cantinas sem vendas continuam incluídas.
+     * ========================================================
      */
 
-    const cantinaRanking =
-      cantinas
-        .map(
-          (
-            cantina: CantinaRow
-          ) => {
-            const total =
-              cantina.sales.reduce(
-                (
-                  sum: number,
-                  sale: SaleRow
-                ) =>
-                  sum +
-                  Number(
-                    sale.totalAmount ||
-                      0
-                  ),
-                0
-              );
+    const salesByCantina = new Map<
+      string,
+      {
+        total: number;
+        salesCount: number;
+      }
+    >();
 
-            return {
-              id:
-                cantina.id,
+    for (const sale of monthSales) {
+      if (!sale.cantina) {
+        continue;
+      }
 
-              name:
-                cantina.name,
+      const cantinaId = sale.cantina.id;
 
-              code:
-                cantina.code,
+      const current =
+        salesByCantina.get(cantinaId) || {
+          total: 0,
+          salesCount: 0,
+        };
 
-              total,
+      current.total +=
+        Number(sale.totalAmount || 0);
 
-              salesCount:
-                cantina.sales
-                  .length,
-            };
-          }
-        )
-        .sort(
-          (
-            a: {
-              total: number;
-            },
-            b: {
-              total: number;
-            }
-          ) =>
-            b.total -
-            a.total
-        );
+      current.salesCount += 1;
 
-    const bestCantina =
-      cantinaRanking[0] ||
-      null;
+      salesByCantina.set(
+        cantinaId,
+        current
+      );
+    }
 
-    /*
-     * ==========================================================
-     * GRÁFICO MENSAL
-     * ==========================================================
-     */
-
-    const monthlyChart =
-      Array.from(
-        {
-          length: 12,
-        },
+    const cantinaRanking = cantinas
+      .map(
         (
-          _,
-          index
+          cantina: CantinaRow
         ) => {
-          const label =
-            new Date(
-              now.getFullYear(),
-              index
-            ).toLocaleString(
-              "pt-PT",
-              {
-                month:
-                  "short",
-              }
-            );
-
           const sales =
-               yearSales.filter(
-              (
-                sale: SaleRow
-              ) =>
-                new Date(
-                  sale.createdAt
-                ).getMonth() ===
-                index
-            );
-
-          const total =
-            sales.reduce(
-              (
-                sum: number,
-                sale: SaleRow
-              ) =>
-                sum +
-                Number(
-                  sale.totalAmount ||
-                    0
-                ),
-              0
-            );
+            salesByCantina.get(cantina.id);
 
           return {
-            month:
-              label,
+            id: cantina.id,
 
-            vendas:
-              total,
+            name: cantina.name,
+
+            code: cantina.code,
+
+            total: sales?.total ?? 0,
+
+            salesCount:
+              sales?.salesCount ?? 0,
           };
         }
+      )
+      .sort(
+        (
+          a: { total: number },
+          b: { total: number }
+        ) =>
+          b.total - a.total
       );
 
+    const bestCantina =
+      cantinaRanking[0] || null;
+
     /*
-     * ==========================================================
+     * ========================================================
+     * GRÁFICO MENSAL
+     *
+     * Uma única passagem pelas vendas anuais.
+     * Mantemos os 12 meses e os mesmos valores.
+     * ========================================================
+     */
+
+    const monthlyTotals = Array(12).fill(0);
+
+    for (const sale of yearSales) {
+      const month = sale.createdAt.getMonth();
+
+      monthlyTotals[month] +=
+        Number(sale.totalAmount || 0);
+    }
+
+    const monthlyChart = Array.from(
+      {
+        length: 12,
+      },
+      (
+        _,
+        index
+      ) => {
+        const label = new Date(
+          now.getFullYear(),
+          index
+        ).toLocaleString(
+          "pt-PT",
+          {
+            month: "short",
+          }
+        );
+
+        return {
+          month: label,
+          vendas: monthlyTotals[index],
+        };
+      }
+    );
+
+    /*
+     * ========================================================
      * RESPOSTA
-     * ==========================================================
+     *
+     * Mantemos a estrutura da API original.
+     * Nenhum campo do frontend foi removido.
+     * ========================================================
      */
 
     return NextResponse.json({
@@ -852,23 +747,13 @@ export async function GET() {
 
         lowStockCount,
 
-        activeEmployees:
-          employees.filter(
-            (
-              employee: EmployeeRow
-            ) =>
-              employee.status ===
-              "ACTIVE"
-          ).length,
+        activeEmployees,
       },
 
       bestCantina,
 
       cantinaRanking:
-        cantinaRanking.slice(
-          0,
-          5
-        ),
+        cantinaRanking.slice(0, 5),
 
       lowStockRows,
 
@@ -880,6 +765,7 @@ export async function GET() {
 
       monthlyChart,
     });
+
   } catch (error) {
     console.error(
       "ERRO DASHBOARD:",
@@ -888,8 +774,7 @@ export async function GET() {
 
     return NextResponse.json(
       {
-        message:
-          "Erro ao carregar dashboard.",
+        message: "Erro ao carregar dashboard.",
       },
       {
         status: 500,
